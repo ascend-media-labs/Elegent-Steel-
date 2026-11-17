@@ -45,10 +45,9 @@ export function ImageGallery({ masonry = false }: { masonry?: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const images = galleryImages;
   useEffect(() => {
-    if (!masonry) {
-      const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % images.length), 6000);
-      return () => window.clearInterval(timer);
-    }
+    if (masonry) return undefined;
+    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % images.length), 6000);
+    return () => window.clearInterval(timer);
   }, [images.length, masonry]);
   const active = images[activeIndex] ?? images[0];
 
