@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Use TanStack Start file-based routes and shared site components for public company pages; do not add a second router, because the existing framework owns route matching and server rendering.
+- Keep the static product catalogue and supplied company facts in shared frontend data; the company website does not collect or persist submissions, so enquiries open a prefilled email instead.
