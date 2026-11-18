@@ -1,67 +1,664 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowUpRight, ChevronDown, Menu, Phone, X } from "lucide-react";
-import logoAsset from "@/assets/elegant-metals-logo.png.asset.json";
-import { company, products } from "@/data/products";
+import { ArrowUp, ArrowUpRight, ChevronDown, Mail, MapPin, Phone } from "lucide-react";
+import { company, imageSet, products } from "@/data/products";
 import { Button } from "@/components/ui/button";
+import { useScrollState } from "@/components/motion";
 
 const pageLinks = [
   { label: "Home", to: "/" as const },
-  { label: "About us", to: "/about" as const },
+  { label: "About", to: "/about" as const },
   { label: "Infrastructure", to: "/infrastructure" as const },
   { label: "Quality", to: "/quality" as const },
   { label: "Contact", to: "/contact" as const },
 ];
 
-function ProductLinks({ onSelect }: { onSelect?: () => void }) {
-  return <div className="grid gap-1 border-t border-border pt-2">{products.map((product) => <Link key={product.slug} to="/products/$productSlug" params={{ productSlug: product.slug }} onClick={onSelect} className="flex items-center justify-between rounded-sm px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-industrial hover:text-primary"><span>{product.title}</span><ArrowUpRight className="size-4" aria-hidden="true" /></Link>)}</div>;
+function isActivePath(pathname: string, to: string) {
+  return to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
+}
+
+export function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
+  return (
+    <span className="flex items-center gap-3">
+      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1 shadow-[0_6px_20px_-8px] shadow-black/40 ring-1 ring-black/5 sm:size-12">
+        <img
+          src={imageSet.mark}
+          alt=""
+          width={48}
+          height={48}
+          className="size-full object-contain"
+        />
+      </span>
+      <span className="leading-none">
+        <span
+          className={`block font-display text-[15px] font-extrabold tracking-[0.16em] transition-colors duration-500 sm:text-base ${
+            tone === "dark" ? "text-brand-red" : "text-white"
+          }`}
+        >
+          ELEGANT
+        </span>
+        <span
+          className={`mt-1 block text-[9px] font-semibold uppercase tracking-[0.26em] transition-colors duration-500 sm:text-[10px] ${
+            tone === "dark" ? "text-foreground/60" : "text-white/65"
+          }`}
+        >
+          Metals &amp; Minerals
+        </span>
+      </span>
+    </span>
+  );
+}
+
+function ProductsMegaMenu({ solid, active }: { solid: boolean; active: boolean }) {
+  const [open, setOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  return (
+    <div
+      ref={wrapperRef}
+      className="relative"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={(event) => {
+        if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false);
+      }}
+    >
+      <Link
+        to="/products"
+        aria-haspopup="true"
+        aria-expanded={open}
+        className={navItemClass(solid, active)}
+      >
+        Products
+        <ChevronDown
+          className={`size-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+        />
+      </Link>
+
+      <div
+        className={`absolute left-1/2 top-full w-[min(920px,92vw)] -translate-x-1/2 pt-5 transition-all duration-300 ease-out ${
+          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
+        }`}
+      >
+        <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,0.95fr)] gap-3 rounded-[1.75rem] border border-black/5 bg-white p-3 text-foreground shadow-[0_40px_80px_-30px] shadow-ink/50">
+          {products.map((product, index) => (
+            <Link
+              key={product.slug}
+              to="/products/$productSlug"
+              params={{ productSlug: product.slug }}
+              className="group/item rounded-2xl p-2 transition-colors hover:bg-industrial"
+            >
+              <span className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-industrial">
+                <img
+                  src={product.image}
+                  alt=""
+                  loading="lazy"
+                  className="size-full object-cover transition-transform duration-700 ease-out group-hover/item:scale-110"
+                />
+                <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold tabular-nums text-ink backdrop-blur">
+                  0{index + 1}
+                </span>
+              </span>
+              <span className="mt-3 flex items-center justify-between gap-2 px-1">
+                <span className="font-display text-[15px] font-bold">{product.heading}</span>
+                <ArrowUpRight className="size-4 text-muted-foreground transition-all duration-300 group-hover/item:-translate-y-0.5 group-hover/item:translate-x-0.5 group-hover/item:text-brand-red" />
+              </span>
+              <span className="mt-1 block px-1 text-xs leading-5 text-muted-foreground">
+                {product.sizes.join(" · ")}
+              </span>
+            </Link>
+          ))}
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-ink-gradient p-5 text-white">
+            <div className="grid-lines pointer-events-none absolute inset-0 opacity-60" />
+            <div className="relative">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/55">
+                Catalogue
+              </p>
+              <p className="mt-2 font-display text-lg font-bold leading-snug">
+                Need a specific dimension?
+              </p>
+              <p className="mt-2 text-xs leading-5 text-white/65">
+                Share your size and quantity — our team will get back to you.
+              </p>
+            </div>
+            <div className="relative mt-5 grid gap-2">
+              <Button asChild variant="corporate" size="sm">
+                <Link to="/contact">
+                  Enquire now <ArrowUpRight />
+                </Link>
+              </Button>
+              <Link
+                to="/products"
+                className="link-underline w-fit text-xs font-semibold text-white/80 hover:text-white"
+              >
+                View all products
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function navItemClass(solid: boolean, active: boolean) {
+  const base =
+    "relative flex items-center gap-1 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[13.5px] font-semibold transition-all duration-200";
+  if (active) {
+    return `${base} ${
+      solid
+        ? "text-brand-red bg-brand-red/[0.08] font-bold"
+        : "text-white bg-white/20 font-bold backdrop-blur-sm"
+    }`;
+  }
+  return `${base} ${
+    solid
+      ? "text-foreground/75 hover:bg-ink/[0.04] hover:text-foreground"
+      : "text-white/80 hover:bg-white/10 hover:text-white"
+  }`;
 }
 
 export function SiteHeader() {
   const { pathname } = useLocation();
+  const { scrolled, progress } = useScrollState(24);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [productsOpen, setProductsOpen] = useState(false);
+  const solid = scrolled && !menuOpen;
+
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 shadow-sm backdrop-blur-md">
-      <div className="mx-auto grid min-h-[76px] max-w-[1440px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-8 lg:flex lg:justify-between lg:gap-7 lg:px-12">
-        <Link to="/" aria-label="Elegant Metals & Minerals — home" onClick={() => setMenuOpen(false)} className="flex min-w-0 items-center"><img className="h-14 w-auto max-w-full shrink-0 object-contain sm:h-[62px]" src={logoAsset.url} alt="Elegant Metals & Minerals Pvt Ltd" /></Link>
-        <nav aria-label="Main navigation" className="hidden items-center gap-4 xl:flex">
-          {pageLinks.map((item) => <Link key={item.to} to={item.to} activeOptions={{ exact: item.to === "/" }} activeProps={{ className: "text-primary after:scale-x-100" }} inactiveProps={{ className: "text-foreground after:scale-x-0" }} className="relative py-3 text-[13px] font-semibold capitalize transition-colors after:absolute after:bottom-1 after:left-0 after:h-0.5 after:w-full after:origin-left after:bg-brand-red after:transition-transform hover:text-primary">{item.label}</Link>)}
-          <div className="group relative py-3">
-            <Link to="/products" activeProps={{ className: "text-primary" }} inactiveProps={{ className: "text-foreground" }} className="flex items-center gap-1 text-[13px] font-semibold transition hover:text-primary">Products <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" /></Link>
-            <div className="invisible absolute left-1/2 top-full z-50 w-52 -translate-x-1/2 translate-y-2 border border-border bg-background p-2 opacity-0 shadow-lg transition duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"><ProductLinks /></div>
+    <>
+      <a
+        href="#main"
+        className="sr-only left-4 top-4 z-[70] rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-lg focus:not-sr-only focus:fixed"
+      >
+        Skip to content
+      </a>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out ${
+          solid
+            ? "glass-light border-x-0 border-t-0 border-b-black/5 shadow-[0_10px_40px_-20px] shadow-ink/30"
+            : "border-b border-transparent bg-gradient-to-b from-ink/55 to-transparent"
+        }`}
+      >
+        {/* Corporate info bar — collapses once the page scrolls */}
+        <div
+          className={`hidden overflow-hidden transition-all duration-500 ease-out lg:block ${
+            solid || menuOpen ? "max-h-0 opacity-0" : "max-h-10 opacity-100"
+          }`}
+        >
+          <div className="border-b border-white/10">
+            <div className="shell flex h-9 items-center justify-between gap-6 text-[11.5px] font-medium text-white/60">
+              <div className="flex items-center gap-6">
+                <a
+                  href={company.directions}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2 transition-colors hover:text-white"
+                >
+                  <MapPin className="size-3.5 text-brand-ember" />
+                  {company.shortAddress}
+                </a>
+                <span aria-hidden="true" className="h-3 w-px bg-white/15" />
+                <a
+                  href={`mailto:${company.email}`}
+                  className="flex items-center gap-2 transition-colors hover:text-white"
+                >
+                  <Mail className="size-3.5 text-brand-ember" />
+                  {company.email}
+                </a>
+              </div>
+              <p className="flex items-center gap-2.5 uppercase tracking-[0.18em]">
+                <span className="relative flex size-1.5">
+                  <span className="absolute inset-0 rounded-full bg-brand-ember" />
+                  <span className="pulse-ring absolute inset-0 rounded-full bg-brand-ember/60" />
+                </span>
+                Billets · Blooms · Round bars
+              </p>
+            </div>
           </div>
-        </nav>
-        <div className="hidden items-center gap-3 lg:flex">
-          <a aria-label={`Call ${company.phone}`} href={company.phoneHref} className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition hover:text-primary"><Phone className="size-3.5" /> Call us</a>
-          <Button asChild variant="corporate" className="h-10 rounded-sm px-5 text-xs uppercase"><Link to="/contact">Enquire now <ArrowUpRight aria-hidden="true" /></Link></Button>
         </div>
-        <Button aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} variant="ghost" size="icon" className="size-10 lg:hidden" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X /> : <Menu />}</Button>
+        <div
+          className={`shell flex items-center justify-between gap-4 transition-[height] duration-500 ${
+            solid ? "h-[58px] sm:h-[62px]" : "h-[64px] sm:h-[68px] lg:h-[72px]"
+          }`}
+        >
+          <Link
+            to="/"
+            aria-label={`${company.name} — Home`}
+            className="relative z-10 shrink-0 rounded-xl"
+          >
+            <BrandMark tone={solid ? "dark" : "light"} />
+          </Link>
+
+          <nav
+            aria-label="Main navigation"
+            className={`hidden items-center gap-0.5 rounded-full p-1 transition-all duration-500 lg:flex ${
+              solid ? "bg-ink/[0.04] ring-1 ring-ink/5" : "glass"
+            }`}
+          >
+            {pageLinks.slice(0, 2).map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={navItemClass(solid, isActivePath(pathname, item.to))}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <ProductsMegaMenu solid={solid} active={isActivePath(pathname, "/products")} />
+            {pageLinks.slice(2).map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={navItemClass(solid, isActivePath(pathname, item.to))}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="relative z-10 flex shrink-0 items-center gap-2 sm:gap-3">
+            <a
+              href={company.phoneHref}
+              className={`hidden items-center gap-2 text-[13px] font-semibold transition-colors xl:flex ${
+                solid ? "text-foreground/80 hover:text-brand-red" : "text-white/85 hover:text-white"
+              }`}
+            >
+              <span
+                className={`grid size-8 place-items-center rounded-full ${solid ? "bg-brand-red/10 text-brand-red" : "bg-white/15 text-white"}`}
+              >
+                <Phone className="size-3.5" />
+              </span>
+              <span className="tabular-nums">{company.phone}</span>
+            </a>
+            <Button
+              asChild
+              variant="corporate"
+              size="sm"
+              className="hidden h-9 px-4 text-xs font-semibold sm:inline-flex"
+            >
+              <Link to="/contact">
+                Enquire now <ArrowUpRight />
+              </Link>
+            </Button>
+            <a
+              href={company.phoneHref}
+              aria-label={`Call ${company.phone}`}
+              className={`grid size-10 place-items-center rounded-full transition-colors sm:hidden ${
+                solid ? "bg-ink/5 text-foreground" : "glass text-white"
+              }`}
+            >
+              <Phone className="size-4" />
+            </a>
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+              className={`relative grid size-10 place-items-center rounded-full transition-colors lg:hidden ${
+                solid ? "bg-ink text-white" : "glass text-white"
+              }`}
+            >
+              <span className="relative block h-3 w-[18px]">
+                <span
+                  className={`absolute left-0 h-0.5 w-full rounded-full bg-current transition-all duration-300 ${
+                    menuOpen ? "top-[5px] rotate-45" : "top-0"
+                  }`}
+                />
+                <span
+                  className={`absolute left-0 h-0.5 rounded-full bg-current transition-all duration-300 ${
+                    menuOpen ? "top-[5px] w-full -rotate-45" : "top-[10px] w-2/3"
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className={`absolute bottom-0 left-0 h-[2px] w-full origin-left bg-gradient-to-r from-brand-indigo via-brand-purple to-brand-red transition-opacity duration-300 ${
+            scrolled && !menuOpen ? "opacity-100" : "opacity-0"
+          }`}
+          style={{ transform: `scaleX(${progress})` }}
+        />
+      </header>
+
+      {menuOpen && <MobileMenu pathname={pathname} onNavigate={() => setMenuOpen(false)} />}
+    </>
+  );
+}
+
+function MobileMenu({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
+  const items = [
+    pageLinks[0]!,
+    pageLinks[1]!,
+    { label: "Products", to: "/products" as const },
+    ...pageLinks.slice(2),
+  ];
+  return (
+    <div
+      id="mobile-menu"
+      className="grain fixed inset-0 z-40 flex flex-col overflow-y-auto bg-ink-gradient pb-8 pt-24 text-white animate-in fade-in duration-300 lg:hidden"
+    >
+      <div className="grid-lines pointer-events-none absolute inset-0 opacity-50" />
+      <nav aria-label="Mobile navigation" className="shell relative flex-1">
+        <ul className="border-t border-white/10">
+          {items.map((item, index) => {
+            const active = isActivePath(pathname, item.to);
+            return (
+              <li
+                key={item.to}
+                className="menu-item-in border-b border-white/10"
+                style={{ "--i": index } as CSSProperties}
+              >
+                <Link
+                  to={item.to}
+                  onClick={onNavigate}
+                  className="group flex items-center justify-between py-4"
+                >
+                  <span className="flex items-baseline gap-4">
+                    <span className="w-6 text-xs font-semibold tabular-nums text-white/35">
+                      0{index + 1}
+                    </span>
+                    <span
+                      className={`font-display text-2xl font-bold leading-none tracking-tight sm:text-3xl ${
+                        active ? "text-ember-gradient" : "text-white"
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="size-5 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="menu-item-in mt-7" style={{ "--i": items.length } as CSSProperties}>
+          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/45">
+            Steel products
+          </p>
+          <div className="no-scrollbar -mx-[clamp(1.125rem,4.5vw,3.75rem)] mt-3 flex snap-x gap-3 overflow-x-auto px-[clamp(1.125rem,4.5vw,3.75rem)]">
+            {products.map((product) => (
+              <Link
+                key={product.slug}
+                to="/products/$productSlug"
+                params={{ productSlug: product.slug }}
+                onClick={onNavigate}
+                className="glass w-52 shrink-0 snap-start overflow-hidden rounded-2xl"
+              >
+                <img
+                  src={product.image}
+                  alt=""
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+                <span className="block p-3">
+                  <span className="block font-display text-sm font-bold">{product.heading}</span>
+                  <span className="mt-0.5 block truncate text-[11px] text-white/55">
+                    {product.sizes.join(" · ")}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </nav>
+
+      <div
+        className="shell menu-item-in relative mt-8 grid gap-3"
+        style={{ "--i": items.length + 1 } as CSSProperties}
+      >
+        <div className="grid grid-cols-2 gap-3">
+          <Button asChild variant="corporate" className="h-12">
+            <Link to="/contact" onClick={onNavigate}>
+              Enquire now <ArrowUpRight />
+            </Link>
+          </Button>
+          <Button asChild variant="hero" className="h-12">
+            <a href={company.phoneHref}>
+              <Phone /> Call us
+            </a>
+          </Button>
+        </div>
+        <a
+          href={`mailto:${company.email}`}
+          className="flex items-center justify-center gap-2 pt-2 text-xs text-white/60"
+        >
+          <Mail className="size-3.5" />
+          {company.email}
+        </a>
       </div>
-      <div className={`overflow-hidden border-t border-border bg-background transition-[max-height,opacity] duration-300 lg:hidden ${menuOpen ? "max-h-[88vh] opacity-100" : "pointer-events-none max-h-0 border-transparent opacity-0"}`}>
-        <nav aria-label="Mobile navigation" className="grid max-h-[82vh] overflow-y-auto px-4 py-3 sm:px-8">
-          {pageLinks.map((item) => <Link key={item.to} to={item.to} onClick={() => setMenuOpen(false)} className={`border-b border-border py-3.5 text-sm font-semibold ${pathname === item.to ? "text-primary" : "text-foreground"}`}>{item.label}</Link>)}
-          <Link to="/products" onClick={() => setMenuOpen(false)} className={`flex items-center justify-between py-3.5 text-sm font-semibold ${pathname.startsWith("/products") ? "text-primary" : "text-foreground"}`}>All products</Link>
-          <Button aria-expanded={productsOpen} onClick={() => setProductsOpen((open) => !open)} variant="ghost" className="h-auto justify-between px-0 py-3.5 text-sm font-semibold">Browse products <ChevronDown className={`size-4 transition-transform ${productsOpen ? "rotate-180" : ""}`} /></Button>
-          {productsOpen && <ProductLinks onSelect={() => setMenuOpen(false)} />}
-          <div className="grid grid-cols-2 gap-2 pt-4"><Button asChild variant="corporate" className="rounded-sm text-xs uppercase"><Link to="/contact" onClick={() => setMenuOpen(false)}>Enquire now</Link></Button><Button asChild variant="outline" className="rounded-sm text-xs"><a href={company.phoneHref}><Phone className="size-4" /> Call us</a></Button></div>
-        </nav>
-      </div>
-    </header>
+    </div>
   );
 }
 
 export function SiteFooter() {
+  const year = new Date().getFullYear();
   return (
-    <footer className="bg-foreground text-background">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-9 md:grid-cols-2 lg:grid-cols-[1.25fr_.8fr_.8fr_1.2fr] lg:px-12 lg:py-[72px]">
-        <div className="max-w-sm"><Link to="/" aria-label="Elegant Metals & Minerals — home"><img src={logoAsset.url} alt="Elegant Metals & Minerals Pvt Ltd" className="mb-5 h-[72px] w-auto max-w-[260px] bg-background object-contain p-2" /></Link><p className="text-sm leading-7 text-background/70">Billets, blooms and round bars for diverse industrial requirements.</p></div>
-        <div><p className="mb-5 text-xs font-bold uppercase text-background/90">Explore</p><div className="grid gap-3">{pageLinks.map((item) => <Link key={item.to} to={item.to} className="w-fit text-sm text-background/70 transition hover:text-background">{item.label}</Link>)}<Link to="/products" className="w-fit text-sm text-background/70 transition hover:text-background">Products</Link></div></div>
-        <div><p className="mb-5 text-xs font-bold uppercase text-background/90">Steel products</p><div className="grid gap-3">{products.map((product) => <Link key={product.slug} to="/products/$productSlug" params={{ productSlug: product.slug }} className="w-fit text-sm text-background/70 transition hover:text-background">{product.title}</Link>)}</div></div>
-        <div><p className="mb-5 text-xs font-bold uppercase text-background/90">Contact</p><address className="mb-4 text-sm not-italic leading-7 text-background/70">{company.address}</address><a className="block w-fit py-1 text-sm text-background/70 transition hover:text-background" href={`mailto:${company.email}`}>{company.email}</a><a className="block w-fit py-1 text-sm text-background/70 transition hover:text-background" href={company.phoneHref}>{company.phone}</a></div>
+    <footer className="grain relative isolate overflow-hidden bg-ink text-white">
+      <div className="pointer-events-none absolute -left-40 top-0 -z-10 size-[520px] rounded-full bg-brand-purple/30 blur-[140px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-20 -z-10 size-[420px] rounded-full bg-brand-red/15 blur-[140px]" />
+
+      <div className="shell grid gap-8 pb-6 pt-10 sm:pt-12 md:grid-cols-2 lg:grid-cols-[1.35fr_0.8fr_0.8fr_1.2fr] lg:gap-8">
+        <div className="max-w-sm" data-reveal="">
+          <Link to="/" aria-label={`${company.name} — Home`} className="inline-flex rounded-xl">
+            <BrandMark />
+          </Link>
+          <p className="mt-3 text-sm leading-6 text-white/60">
+            Billets, blooms and round bars in a range of dimensions — supplied from Visakhapatnam
+            for diverse industrial requirements.
+          </p>
+          <div className="mt-3.5 flex flex-wrap gap-2">
+            {products.map((product) => (
+              <span
+                key={product.slug}
+                className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/70"
+              >
+                {product.title}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <FooterColumn title="Company" index={1}>
+          {pageLinks.map((item) => (
+            <FooterLink key={item.to} to={item.to}>
+              {item.label}
+            </FooterLink>
+          ))}
+        </FooterColumn>
+
+        <FooterColumn title="Products" index={2}>
+          {products.map((product) => (
+            <Link
+              key={product.slug}
+              to="/products/$productSlug"
+              params={{ productSlug: product.slug }}
+              className="link-underline w-fit text-sm text-white/60 transition-colors hover:text-white"
+            >
+              {product.heading}
+            </Link>
+          ))}
+          <FooterLink to="/products">All products</FooterLink>
+        </FooterColumn>
+
+        <FooterColumn title="Reach us" index={3}>
+          <a
+            href={company.directions}
+            target="_blank"
+            rel="noreferrer"
+            className="group flex gap-3 text-sm leading-6 text-white/60 transition-colors hover:text-white"
+          >
+            <MapPin className="mt-1 size-4 shrink-0 text-brand-red" />
+            <span>{company.address}</span>
+          </a>
+          <a
+            href={`mailto:${company.email}`}
+            className="flex items-center gap-3 text-sm text-white/60 transition-colors hover:text-white"
+          >
+            <Mail className="size-4 shrink-0 text-brand-red" />
+            <span className="break-all">{company.email}</span>
+          </a>
+          <a
+            href={company.phoneHref}
+            className="flex items-center gap-3 font-display text-lg font-bold text-white transition-colors hover:text-brand-ember"
+          >
+            <Phone className="size-4 shrink-0 text-brand-red" />
+            <span className="tabular-nums">{company.phone}</span>
+          </a>
+        </FooterColumn>
       </div>
-      <div className="border-t border-background/15"><div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-5 text-xs text-background/60 sm:flex-row sm:items-center sm:justify-between sm:px-9 lg:px-12"><p>© 2026 Elegant Metals & Minerals Pvt Ltd. All rights reserved.</p><a href="#top" className="w-fit py-1 text-background/75 transition hover:text-background">Back to top ↑</a></div></div>
+
+      <div className="shell" aria-hidden="true">
+        <p
+          data-reveal="clip"
+          className="select-none text-center font-display text-[clamp(2.25rem,7vw,5rem)] font-extrabold leading-[0.8] tracking-[-0.04em] text-outline"
+        >
+          ELEGANT
+        </p>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="shell flex flex-col gap-2 py-3 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {year} {company.name}. All rights reserved.
+          </p>
+          <p>{company.city}, India</p>
+        </div>
+      </div>
     </footer>
+  );
+}
+
+function FooterColumn({
+  title,
+  index,
+  children,
+}: {
+  title: string;
+  index: number;
+  children: ReactNode;
+}) {
+  return (
+    <div data-reveal="" style={{ "--d": `${index * 90}ms` } as CSSProperties}>
+      <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.24em] text-white/40">
+        {title}
+      </p>
+      <div className="grid gap-3">{children}</div>
+    </div>
+  );
+}
+
+function FooterLink({
+  to,
+  children,
+}: {
+  to: "/" | "/about" | "/products" | "/infrastructure" | "/quality" | "/contact";
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      to={to}
+      className="link-underline w-fit text-sm text-white/60 transition-colors hover:text-white"
+    >
+      {children}
+    </Link>
+  );
+}
+
+function FloatingActions() {
+  const { progress } = useScrollState();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 640);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const circumference = 2 * Math.PI * 21;
+
+  return (
+    <div
+      className={`fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 transition-all duration-500 sm:bottom-7 sm:right-7 ${
+        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
+      }`}
+    >
+      <a
+        href={company.phoneHref}
+        aria-label={`Call ${company.phone}`}
+        className="relative grid size-12 place-items-center rounded-full bg-gradient-to-br from-brand-ember to-brand-red text-white shadow-[0_14px_30px_-10px] shadow-brand-red/70 transition-transform hover:-translate-y-0.5 lg:hidden"
+      >
+        <span className="pulse-ring absolute inset-0 rounded-full bg-brand-red/50" />
+        <Phone className="relative size-5" />
+      </a>
+      <button
+        type="button"
+        aria-label="Back to top"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        className="group relative grid size-12 place-items-center rounded-full bg-ink text-white shadow-[0_14px_30px_-10px] shadow-ink/60 transition-transform hover:-translate-y-0.5"
+      >
+        <svg className="absolute inset-0 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="none" stroke="oklch(1 0 0 / 0.12)" strokeWidth="2" />
+          <circle
+            cx="24"
+            cy="24"
+            r="21"
+            fill="none"
+            stroke="url(#progress-gradient)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - progress)}
+          />
+          <defs>
+            <linearGradient id="progress-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="oklch(0.6 0.2 278)" />
+              <stop offset="100%" stopColor="oklch(0.6 0.21 25)" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <ArrowUp className="relative size-4 transition-transform group-hover:-translate-y-0.5" />
+      </button>
+    </div>
+  );
+}
+
+/** Shared page frame: fixed header, main landmark, footer and floating actions. */
+export function SiteLayout({ children }: { children: ReactNode }) {
+  return (
+    <div id="top" className="relative">
+      <SiteHeader />
+      <main id="main">{children}</main>
+      <SiteFooter />
+      <FloatingActions />
+    </div>
   );
 }

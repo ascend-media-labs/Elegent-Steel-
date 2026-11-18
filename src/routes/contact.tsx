@@ -1,23 +1,171 @@
+import type { CSSProperties } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Clock3, Mail, MapPin, Phone } from "lucide-react";
-import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
-import { ContactForm, PageHero, SectionEyebrow, SectionHeading } from "@/components/SiteParts";
-import { company, imageSet } from "@/data/products";
+import { SiteLayout } from "@/components/SiteHeader";
+import {
+  CompanyContactStrip,
+  ContactForm,
+  PageHero,
+  SectionEyebrow,
+  SectionHeading,
+} from "@/components/SiteParts";
+import { company, enquiryProducts, imageSet } from "@/data/products";
 import { companyStructuredData, pageHead } from "@/data/seo";
 
-export const Route = createFileRoute("/contact")({ component: ContactPage, head: () => pageHead("Contact Elegant Metals | Visakhapatnam Steel Enquiries", "Call or email Elegant Metals & Minerals in Visakhapatnam about billets, blooms, round bars and product dimensions.", "/contact", { "@type": "ContactPage", name: "Contact Elegant Metals & Minerals Pvt Ltd", mainEntity: companyStructuredData }) });
+type ContactSearch = { product?: string };
 
-const contactCards = [
-  { label: "Visit us", value: company.address, href: company.directions, icon: MapPin, external: true, action: "Get directions" },
-  { label: "Email", value: company.email, href: `mailto:${company.email}`, icon: Mail, external: false, action: "Email us" },
-  { label: "Phone", value: company.phone, href: company.phoneHref, icon: Phone, external: false, action: "Call now" },
-];
+export const Route = createFileRoute("/contact")({
+  validateSearch: (search: Record<string, unknown>): ContactSearch =>
+    typeof search["product"] === "string" && enquiryProducts.includes(search["product"])
+      ? { product: search["product"] }
+      : {},
+  component: ContactPage,
+  head: () =>
+    pageHead(
+      "Contact Elegant Metals | Visakhapatnam Steel Enquiries",
+      "Call or email Elegant Metals & Minerals in Visakhapatnam about billets, blooms, round bars and product dimensions.",
+      "/contact",
+      {
+        "@type": "ContactPage",
+        name: "Contact Elegant Metals & Minerals Pvt Ltd",
+        mainEntity: companyStructuredData,
+      },
+    ),
+});
 
 function ContactPage() {
-  return <div id="top"><SiteHeader/><main>
-    <PageHero label="Contact our team" title="Let's discuss your requirements." description="Get in touch about billets, blooms, round bars or a specific steel product dimension." image={imageSet.bundledBars.src} breadcrumb={[{ label: "Contact" }]} />
-    <section className="mx-auto max-w-7xl px-5 py-10 sm:px-9 sm:py-14 lg:px-12"><div className="grid gap-0 border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-border">{contactCards.map(({label,value,href,icon:Icon,external,action})=><a key={label} href={href} target={external?"_blank":undefined} rel={external?"noreferrer":undefined} className="group flex min-w-0 items-start gap-4 border-b border-border px-4 py-5 transition last:border-b-0 hover:bg-industrial sm:border-0 sm:p-6"><span className="grid size-10 shrink-0 place-items-center bg-accent text-primary"><Icon className="size-5"/></span><span className="min-w-0"><span className="block text-[10px] font-bold uppercase text-muted-foreground">{label}</span><span className="mt-2 block break-words text-sm font-semibold leading-6 group-hover:text-primary">{value}</span><span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-red">{action}<ArrowUpRight className="size-3.5"/></span></span></a>)}</div></section>
-    <section className="bg-industrial"><div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-9 sm:py-16 lg:grid-cols-[1.15fr_.85fr] lg:gap-12 lg:px-12"><div className="min-w-0 bg-background p-5 sm:p-8"><SectionHeading label="Product enquiry" title="Tell us what you are looking for." description="Complete your enquiry and your email application will prepare a message to our team."/><ContactForm/></div><aside className="min-w-0 lg:pt-8"><SectionEyebrow>GET IN TOUCH</SectionEyebrow><h2 className="mt-4 font-display text-2xl font-bold leading-tight sm:text-3xl">Your steel product requirements, directly to our team.</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">Share the product, dimensions and quantity you are interested in so the discussion can focus on your requirements.</p><a className="mt-6 flex w-fit min-w-0 items-start gap-3 text-sm transition hover:text-primary" href={company.phoneHref}><Phone className="mt-0.5 size-4 shrink-0 text-brand-red"/><span className="min-w-0"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Phone</span><span className="mt-1 block font-semibold">{company.phone}</span></span></a><a className="mt-5 flex w-fit min-w-0 items-start gap-3 text-sm transition hover:text-primary" href={`mailto:${company.email}`}><Mail className="mt-0.5 size-4 shrink-0 text-brand-red"/><span className="min-w-0"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Email</span><span className="mt-1 block break-all font-semibold">{company.email}</span></span></a><p className="mt-6 flex items-start gap-3 border-t border-border pt-5 text-xs leading-6 text-muted-foreground"><Clock3 className="mt-1 size-4 shrink-0 text-brand-red"/><span>Please contact us directly to discuss your requirements.</span></p></aside></div></section>
-    <section className="mx-auto max-w-7xl px-5 py-12 sm:px-9 sm:py-16 lg:px-12"><div className="grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_auto]"><div><SectionEyebrow>OUR LOCATION</SectionEyebrow><SectionHeading label="Visakhapatnam, Andhra Pradesh" title="Find us at IDA PedaGantyada." description="Plot No. 4, IDA PedaGantyada, Visakhapatnam – 530022, Andhra Pradesh, India."/></div><a href={company.directions} target="_blank" rel="noreferrer" className="mb-9 inline-flex min-h-11 w-fit items-center gap-2 border border-border px-4 text-xs font-semibold transition hover:border-primary hover:text-primary"><MapPin className="size-4"/>Get directions<ArrowUpRight className="size-4"/></a></div><div className="overflow-hidden border border-border"><iframe title="Map showing Plot No. 4, IDA PedaGantyada, Visakhapatnam, Andhra Pradesh 530022, India" src={`https://maps.google.com/maps?q=${encodeURIComponent("Plot No. 4, IDA PedaGantyada, Visakhapatnam, Andhra Pradesh 530022, India")}&output=embed`} className="h-[260px] w-full border-0 sm:h-[360px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div></section>
-  </main><SiteFooter/></div>;
+  const { product } = Route.useSearch();
+
+  return (
+    <SiteLayout>
+      <PageHero
+        label="Contact our team"
+        title="Let's discuss your"
+        accent="requirements."
+        description="Get in touch about billets, blooms, round bars or a specific steel product dimension."
+        image={imageSet.bundledBars.src}
+        breadcrumb={[{ label: "Contact" }]}
+      />
+
+      <section className="shell relative z-10 -mt-6 sm:-mt-8">
+        <CompanyContactStrip />
+      </section>
+
+      <section className="shell section-y">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:gap-8">
+          <div
+            data-reveal=""
+            className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-[0_30px_60px_-40px] shadow-ink/40 sm:p-6 lg:p-7"
+          >
+            <SectionHeading
+              label="Product enquiry"
+              title="Tell us what"
+              accent="you're looking for."
+              description="Complete the form and your email app will prepare a message to our team."
+            />
+            <ContactForm key={product ?? "none"} defaultProduct={product ?? ""} />
+          </div>
+
+          <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <div className="grain relative isolate overflow-hidden rounded-2xl bg-ink-gradient p-5 text-white sm:p-6">
+              <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-60" />
+              <div data-reveal="">
+                <SectionEyebrow light>Get in touch</SectionEyebrow>
+              </div>
+              <h2
+                data-reveal=""
+                style={{ "--d": "80ms" } as CSSProperties}
+                className="mt-2 font-display text-xl font-bold leading-tight sm:text-2xl"
+              >
+                Your steel requirements,{" "}
+                <span className="text-ember-gradient">directly to our team.</span>
+              </h2>
+              <p
+                data-reveal=""
+                style={{ "--d": "160ms" } as CSSProperties}
+                className="mt-2 text-xs sm:text-sm leading-5 sm:leading-6 text-white/60"
+              >
+                Share the product, dimensions and quantity you are interested in so the discussion
+                can focus on your requirements.
+              </p>
+              <div className="mt-8 grid gap-2">
+                <a
+                  href={company.phoneHref}
+                  className="group flex items-center gap-4 rounded-2xl bg-white/[0.06] p-4 transition-colors hover:bg-white/10"
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-ember to-brand-red">
+                    <Phone className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
+                      Phone
+                    </span>
+                    <span className="mt-0.5 block font-display text-lg font-bold tabular-nums">
+                      {company.phone}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="size-4 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </a>
+                <a
+                  href={`mailto:${company.email}`}
+                  className="group flex items-center gap-4 rounded-2xl p-4 transition-colors hover:bg-white/10"
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10">
+                    <Mail className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
+                      Email
+                    </span>
+                    <span className="mt-0.5 block break-all text-sm font-semibold">
+                      {company.email}
+                    </span>
+                  </span>
+                </a>
+              </div>
+              <p className="mt-6 flex items-start gap-3 border-t border-white/10 pt-6 text-xs leading-6 text-white/55">
+                <Clock3 className="mt-0.5 size-4 shrink-0 text-brand-ember" />
+                Please contact us directly to discuss your requirements.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section className="bg-industrial">
+        <div className="shell section-y">
+          <SectionHeading
+            label="Our location"
+            title="Find us at"
+            accent="IDA PedaGantyada."
+            description={company.address}
+            action={
+              <a
+                href={company.directions}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-ink-2"
+              >
+                <MapPin className="size-4" />
+                Get directions
+                <ArrowUpRight className="size-4" />
+              </a>
+            }
+          />
+          <div
+            data-reveal="clip"
+            className="overflow-hidden rounded-[2rem] border border-border bg-card p-2 shadow-[0_50px_100px_-60px] shadow-ink/50"
+          >
+            <iframe
+              title="Map showing Plot No. 4, IDA PedaGantyada, Visakhapatnam, Andhra Pradesh 530022, India"
+              src={`https://maps.google.com/maps?q=${encodeURIComponent("Plot No. 4, IDA PedaGantyada, Visakhapatnam, Andhra Pradesh 530022, India")}&output=embed`}
+              className="h-[320px] w-full rounded-[1.5rem] border-0 grayscale-[35%] sm:h-[440px]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        </div>
+      </section>
+    </SiteLayout>
+  );
 }

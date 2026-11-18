@@ -1,19 +1,171 @@
+import type { CSSProperties } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChevronRight, CircleCheck, Factory, PackageCheck, Truck } from "lucide-react";
+import { ArrowRight, CircleCheck, PackageCheck, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
-import { ApplicationsGrid, BusinessApproach, CtaSection, PageHero, ProductGrid, SectionEyebrow, SectionHeading } from "@/components/SiteParts";
+import { SiteLayout } from "@/components/SiteHeader";
+import {
+  ApplicationsGrid,
+  BusinessApproach,
+  CtaSection,
+  ImageCollage,
+  PageHero,
+  ProductGrid,
+  SectionEyebrow,
+  SectionHeading,
+  StatsBand,
+} from "@/components/SiteParts";
+import { reveal, spotlight } from "@/components/motion";
 import { imageSet } from "@/data/products";
 import { companyStructuredData, pageHead } from "@/data/seo";
 
-export const Route = createFileRoute("/about")({ component: AboutPage, head: () => pageHead("About Elegant Metals | Steel Products in Visakhapatnam", "Learn about Elegant Metals & Minerals Pvt Ltd in Visakhapatnam and explore its billets, blooms and round bars.", "/about", { "@type": "AboutPage", name: "About Elegant Metals & Minerals Pvt Ltd", about: companyStructuredData }) });
+export const Route = createFileRoute("/about")({
+  component: AboutPage,
+  head: () =>
+    pageHead(
+      "About Elegant Metals | Steel Products in Visakhapatnam",
+      "Learn about Elegant Metals & Minerals Pvt Ltd in Visakhapatnam and explore its billets, blooms and round bars.",
+      "/about",
+      {
+        "@type": "AboutPage",
+        name: "About Elegant Metals & Minerals Pvt Ltd",
+        about: companyStructuredData,
+      },
+    ),
+});
+
+const focusAreas = [
+  { icon: PackageCheck, title: "Product categories", text: "Billets, blooms and round bars." },
+  {
+    icon: Truck,
+    title: "Supply requirements",
+    text: "Enquiries considered around the requested product and dimensions.",
+  },
+  {
+    icon: CircleCheck,
+    title: "Customer commitment",
+    text: "Professional communication and dependable business relationships.",
+  },
+];
 
 function AboutPage() {
-  return <div id="top"><SiteHeader/><main><PageHero label="About elegant" title="Steel products. Thoughtfully supplied." description="An industrial steel products business focused on billets, blooms, round bars and responsive customer service." image={imageSet.billets.src} breadcrumb={[{ label: "About us" }]} />
-    <section className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-9 sm:py-20 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-12"><div><SectionEyebrow>WHO WE ARE</SectionEyebrow><h2 className="mt-4 font-display text-3xl font-bold leading-tight sm:text-4xl">Built around your steel product requirements.</h2><p className="mt-5 text-sm leading-7 text-muted-foreground">Elegant Metals & Minerals Pvt Ltd is focused on supplying quality steel products to support diverse industrial and infrastructure requirements. The product range includes billets, blooms and round bars available in a variety of dimensions.</p><p className="mt-4 text-sm leading-7 text-muted-foreground">We value clear enquiries, dependable communication and a professional relationship throughout the product selection process.</p><Button asChild variant="corporate" className="mt-7 rounded-sm"><Link to="/contact">Discuss your requirements <ArrowRight/></Link></Button></div><figure className="relative min-w-0"><img src={imageSet.billets.src} alt={imageSet.billets.alt} loading="lazy" className="aspect-[1.25/1] w-full object-cover"/><figcaption className="absolute bottom-0 left-0 flex items-center gap-2 bg-background px-4 py-3 text-xs font-semibold"><Factory className="size-4 text-brand-red"/>Billets and rectangular steel sections</figcaption></figure></section>
-    <section className="bg-industrial"><div className="mx-auto max-w-7xl px-5 py-12 sm:px-9 sm:py-20 lg:px-12"><SectionHeading label="Our business focus" title="A focused range, with customer requirements in mind." description="Our work is centred on steel products, their dimensions and the needs expressed in each enquiry."/><div className="grid gap-0 sm:grid-cols-3 sm:divide-x sm:divide-border">{[{ icon: PackageCheck, title: "Product categories", text: "Billets, blooms and round bars." },{ icon: Truck, title: "Supply requirements", text: "Enquiries considered around the requested product and dimensions." },{ icon: CircleCheck, title: "Customer commitment", text: "Professional communication and dependable business relationships." }].map(({ icon: Icon, title, text }, index)=><article key={title} className={`flex gap-4 border-b border-border py-5 sm:px-5 sm:py-6 ${index===0?"sm:pl-0":""}`}><Icon className="mt-0.5 size-5 shrink-0 text-brand-red"/><div><h3 className="font-display text-base font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p></div></article>)}</div></div></section>
-    <section className="bg-foreground"><div className="mx-auto max-w-7xl px-5 py-12 sm:px-9 sm:py-20 lg:px-12"><SectionHeading label="How we work" title="A practical, customer-focused approach." description="We keep the conversation focused on products, dimensions, availability and the information customers need." light/><BusinessApproach variant="dark"/></div></section>
-    <section className="mx-auto max-w-7xl px-5 py-12 sm:px-9 sm:py-20 lg:px-12"><div className="grid gap-9 lg:grid-cols-[.75fr_1.25fr] lg:gap-14"><div><SectionHeading label="Where our products fit" title="Supporting a range of industrial needs." description="Common application areas associated with these product categories."/></div><ApplicationsGrid/></div></section>
-    <section className="bg-industrial"><div className="mx-auto max-w-7xl px-5 py-12 sm:px-9 sm:py-20 lg:px-12"><SectionHeading label="Steel product categories" title="Explore the range."/><ProductGrid/></div></section>
-    <CtaSection title="Let's talk about your steel product requirements."/></main><SiteFooter/></div>;
+  return (
+    <SiteLayout>
+      <PageHero
+        label="About Elegant"
+        title="Steel products."
+        accent="Thoughtfully supplied."
+        description="An industrial steel products business focused on billets, blooms, round bars and responsive customer service."
+        image={imageSet.billets.src}
+        breadcrumb={[{ label: "About us" }]}
+      >
+        <Button asChild variant="corporate" size="lg">
+          <Link to="/contact">
+            Discuss your requirements <ArrowRight />
+          </Link>
+        </Button>
+      </PageHero>
+
+      <section className="shell section-y">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
+          <ImageCollage primary={imageSet.blooms} secondary={imageSet.roundBars} />
+          <div>
+            <div data-reveal="">
+              <SectionEyebrow>Who we are</SectionEyebrow>
+            </div>
+            <h2
+              data-reveal=""
+              style={{ "--d": "80ms" } as CSSProperties}
+              className="mt-2 font-display type-h2 font-bold"
+            >
+              Built around your <span className="text-brand-gradient">steel requirements.</span>
+            </h2>
+            <p
+              data-reveal=""
+              style={{ "--d": "160ms" } as CSSProperties}
+              className="mt-2.5 text-xs sm:text-sm leading-5 sm:leading-6 text-muted-foreground"
+            >
+              Elegant Metals &amp; Minerals Pvt Ltd is focused on supplying quality steel products
+              to support diverse industrial and infrastructure requirements. The product range
+              includes billets, blooms and round bars available in a variety of dimensions.
+            </p>
+            <p
+              data-reveal=""
+              style={{ "--d": "220ms" } as CSSProperties}
+              className="mt-2 text-xs sm:text-sm leading-5 sm:leading-6 text-muted-foreground"
+            >
+              We value clear enquiries, dependable communication and a professional relationship
+              throughout the product selection process.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-8 grid gap-3.5 sm:mt-10 md:grid-cols-3">
+          {focusAreas.map(({ icon: Icon, title, text }, index) => (
+            <article
+              key={title}
+              {...reveal(index, undefined, 110)}
+              onPointerMove={spotlight}
+              className="spotlight group relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-5 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px] hover:shadow-ink/40"
+            >
+              <span className="grid size-11 place-items-center rounded-xl bg-accent text-brand-purple transition-all duration-500 group-hover:bg-gradient-to-br group-hover:from-brand-indigo group-hover:to-brand-purple group-hover:text-white">
+                <Icon className="size-5" />
+              </span>
+              <h3 className="mt-4 font-display text-base font-bold sm:text-lg">{title}</h3>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
+                {text}
+              </p>
+              <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-brand-purple to-brand-red transition-all duration-700 group-hover:w-full" />
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="grain relative isolate overflow-hidden bg-ink-gradient text-white">
+        <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-60" />
+        <div className="shell section-y">
+          <SectionHeading
+            light
+            label="How we work"
+            title="A practical,"
+            accent="customer-focused approach."
+            description="We keep the conversation focused on products, dimensions, availability and the information customers need."
+          />
+          <BusinessApproach variant="dark" />
+          <div className="mt-6 sm:mt-8">
+            <StatsBand dark />
+          </div>
+        </div>
+      </section>
+
+      <section className="shell section-y">
+        <SectionHeading
+          label="Where our products fit"
+          title="Supporting a range of"
+          accent="industrial needs."
+          description="Common application areas associated with these product categories."
+        />
+        <ApplicationsGrid />
+      </section>
+
+      <section className="bg-industrial">
+        <div className="shell section-y">
+          <SectionHeading
+            label="Steel product categories"
+            title="Explore the"
+            accent="range."
+            action={
+              <Button asChild variant="outline">
+                <Link to="/products">
+                  All products <ArrowRight />
+                </Link>
+              </Button>
+            }
+          />
+          <ProductGrid />
+        </div>
+      </section>
+
+      <CtaSection title="Let's talk about your steel product requirements." />
+    </SiteLayout>
+  );
 }
