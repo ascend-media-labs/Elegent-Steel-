@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { ApplicationsGrid, CtaSection, ImageGallery, PageHero, SectionEyebrow, SectionHeading, SizeGrid } from "@/components/SiteParts";
 import { products } from "@/data/products";
-import { pageHead } from "@/data/seo";
+import { companyStructuredData, pageHead } from "@/data/seo";
 
 export const Route = createFileRoute("/products/$productSlug")({
   loader: ({ params }) => {
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/products/$productSlug")({
   },
   head: ({ loaderData }) => {
     const product = loaderData ?? products[0];
-    return product ? pageHead(`${product.heading} | Elegant Metals & Minerals`, `${product.detailDescription} Available sizes: ${product.sizes.join(", ")}.`, `/products/${product.slug}`) : pageHead("Steel product | Elegant Metals & Minerals", "Explore steel products from Elegant Metals & Minerals Pvt Ltd.", "/products");
+    return product ? pageHead(`${product.heading} | Elegant Metals, Visakhapatnam`, `${product.detailDescription} Available sizes: ${product.sizes.join(", ")}.`, `/products/${product.slug}`, { "@type": "Product", name: product.heading, description: product.detailDescription, category: product.category, size: product.sizes.join(", "), brand: { "@type": "Brand", name: companyStructuredData.name } }, "product") : pageHead("Steel Product | Elegant Metals & Minerals", "Explore steel products from Elegant Metals & Minerals Pvt Ltd in Visakhapatnam.", "/products");
   },
   component: ProductDetailPage,
 });

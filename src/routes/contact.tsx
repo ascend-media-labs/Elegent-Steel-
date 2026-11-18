@@ -3,9 +3,9 @@ import { ArrowUpRight, Clock3, Mail, MapPin, Phone } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { ContactForm, PageHero, SectionEyebrow, SectionHeading } from "@/components/SiteParts";
 import { company, imageSet } from "@/data/products";
-import { pageHead } from "@/data/seo";
+import { companyStructuredData, pageHead } from "@/data/seo";
 
-export const Route = createFileRoute("/contact")({ component: ContactPage, head: () => pageHead("Contact Elegant Metals & Minerals | Steel Product Enquiries", "Contact Elegant Metals & Minerals in Visakhapatnam about billets, blooms, round bars and product dimensions.", "/contact") });
+export const Route = createFileRoute("/contact")({ component: ContactPage, head: () => pageHead("Contact Elegant Metals | Visakhapatnam Steel Enquiries", "Call or email Elegant Metals & Minerals in Visakhapatnam about billets, blooms, round bars and product dimensions.", "/contact", { "@type": "ContactPage", name: "Contact Elegant Metals & Minerals Pvt Ltd", mainEntity: companyStructuredData }) });
 
 const contactCards = [
   { label: "Visit us", value: company.address, href: company.directions, icon: MapPin, external: true, action: "Get directions" },

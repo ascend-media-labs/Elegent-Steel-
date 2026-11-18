@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { ApplicationsGrid, BusinessApproach, CtaSection, PageHero, ProductGrid, SectionEyebrow, SectionHeading } from "@/components/SiteParts";
 import { imageSet } from "@/data/products";
-import { pageHead } from "@/data/seo";
+import { companyStructuredData, pageHead } from "@/data/seo";
 
-export const Route = createFileRoute("/about")({ component: AboutPage, head: () => pageHead("About Elegant Metals & Minerals", "Learn about Elegant Metals & Minerals Pvt Ltd and its range of steel billets, blooms and round bars.", "/about") });
+export const Route = createFileRoute("/about")({ component: AboutPage, head: () => pageHead("About Elegant Metals | Steel Products in Visakhapatnam", "Learn about Elegant Metals & Minerals Pvt Ltd in Visakhapatnam and explore its billets, blooms and round bars.", "/about", { "@type": "AboutPage", name: "About Elegant Metals & Minerals Pvt Ltd", about: companyStructuredData }) });
 
 function AboutPage() {
   return <div id="top"><SiteHeader/><main><PageHero label="About elegant" title="Steel products. Thoughtfully supplied." description="An industrial steel products business focused on billets, blooms, round bars and responsive customer service." image={imageSet.billets.src} breadcrumb={[{ label: "About us" }]} />

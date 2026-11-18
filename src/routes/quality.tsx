@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { CtaSection, PageHero, SectionEyebrow, SectionHeading } from "@/components/SiteParts";
 import { imageSet, products } from "@/data/products";
-import { pageHead } from "@/data/seo";
+import { companyStructuredData, pageHead } from "@/data/seo";
 
-export const Route = createFileRoute("/quality")({ component: QualityPage, head: () => pageHead("Quality & Product Requirements | Elegant Metals", "Discover how Elegant Metals & Minerals approaches product dimensions, requirements and customer communication.", "/quality") });
+export const Route = createFileRoute("/quality")({ component: QualityPage, head: () => pageHead("Product Dimensions & Enquiries | Elegant Metals", "Review listed billet, bloom and round bar dimensions from Elegant Metals & Minerals, then contact the team with your requirements.", "/quality", { "@type": "WebPage", name: "Product Dimensions and Enquiries", about: companyStructuredData }) });
 
 const approach = [
   { icon: ClipboardCheck, title: "Product requirements", text: "Start with the steel product category and the details that matter to your requirements." },

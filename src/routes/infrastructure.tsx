@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { CtaSection, ImageGallery, PageHero, ProductGrid, SectionEyebrow, SectionHeading } from "@/components/SiteParts";
 import { imageSet } from "@/data/products";
-import { pageHead } from "@/data/seo";
+import { companyStructuredData, pageHead } from "@/data/seo";
 
-export const Route = createFileRoute("/infrastructure")({ component: InfrastructurePage, head: () => pageHead("Steel Stockyard & Product Photography | Elegant Metals", "Explore real steel product and stockyard photographs from Elegant Metals & Minerals Pvt Ltd.", "/infrastructure") });
+export const Route = createFileRoute("/infrastructure")({ component: InfrastructurePage, head: () => pageHead("Steel Product Photos | Elegant Metals & Minerals, Visakhapatnam", "View company photographs of steel billets, blooms and round bars from Elegant Metals & Minerals in Visakhapatnam.", "/infrastructure", { "@type": "CollectionPage", name: "Steel Product Photography", about: companyStructuredData }) });
 
 function InfrastructurePage() {
   return <div id="top"><SiteHeader/><main>

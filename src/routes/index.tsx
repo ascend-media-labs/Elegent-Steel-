@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { ApplicationsGrid, BusinessApproach, CompanyContactStrip, CtaSection, HomeHero, ImageGallery, ProductGrid, SectionEyebrow, SectionHeading } from "@/components/SiteParts";
 import { company, imageSet } from "@/data/products";
-import { pageHead } from "@/data/seo";
+import { companyStructuredData, pageHead } from "@/data/seo";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
-  head: () => pageHead("Elegant Metals & Minerals | Billets, Blooms & Round Bars", "Explore steel billets, blooms and round bars from Elegant Metals & Minerals Pvt Ltd, Visakhapatnam.", "/"),
+  head: () => pageHead("Steel Billets, Blooms & Round Bars | Elegant Metals, Visakhapatnam", "Explore billets, blooms and round bars from Elegant Metals & Minerals Pvt Ltd in Visakhapatnam, Andhra Pradesh.", "/", companyStructuredData),
 });
 
 function HomePage() {
