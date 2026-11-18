@@ -199,13 +199,15 @@ export function Marquee({
 }
 
 /** Scroll position helpers shared by the header and floating actions. */
-export function useScrollState(threshold = 24) {
+export function useScrollState(threshold = 20) {
   const [state, setState] = useState({ scrolled: false, progress: 0 });
   useEffect(() => {
     let frame = 0;
     const update = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const y = window.scrollY;
+      const doc = document.documentElement;
+      const body = document.body;
+      const y = window.scrollY || window.pageYOffset || doc?.scrollTop || body?.scrollTop || 0;
+      const max = (doc?.scrollHeight || body?.scrollHeight || 0) - window.innerHeight;
       setState({ scrolled: y > threshold, progress: max > 0 ? Math.min(1, y / max) : 0 });
     };
     const onScroll = () => {
@@ -215,10 +217,12 @@ export function useScrollState(threshold = 24) {
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    document.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      document.removeEventListener("scroll", onScroll);
     };
   }, [threshold]);
   return state;

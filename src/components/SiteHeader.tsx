@@ -196,10 +196,11 @@ export function SiteHeader() {
         Skip to content
       </a>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out ${
+        style={{ position: "fixed", top: 0, left: 0, right: 0 }}
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ease-out ${
           solid
-            ? "glass-light border-x-0 border-t-0 border-b-black/5 shadow-[0_10px_40px_-20px] shadow-ink/30"
-            : "border-b border-transparent bg-gradient-to-b from-ink/55 to-transparent"
+            ? "border-b border-slate-200/90 bg-white/95 text-foreground shadow-sm backdrop-blur-md"
+            : "border-b border-white/10 bg-ink/85 text-white backdrop-blur-md lg:border-transparent lg:bg-gradient-to-b lg:from-ink/75 lg:via-ink/40 lg:to-transparent"
         }`}
       >
         {/* Corporate info bar — collapses once the page scrolls */}
@@ -306,9 +307,7 @@ export function SiteHeader() {
             <a
               href={company.phoneHref}
               aria-label={`Call ${company.phone}`}
-              className={`grid size-10 place-items-center rounded-full transition-colors sm:hidden ${
-                solid ? "bg-ink/5 text-foreground" : "glass text-white"
-              }`}
+              className="grid size-9.5 place-items-center rounded-lg bg-brand-red text-white shadow-xs sm:hidden"
             >
               <Phone className="size-4" />
             </a>
@@ -318,8 +317,10 @@ export function SiteHeader() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen((open) => !open)}
-              className={`relative grid size-10 place-items-center rounded-full transition-colors lg:hidden ${
-                solid ? "bg-ink text-white" : "glass text-white"
+              className={`relative grid size-9.5 place-items-center rounded-lg transition-colors lg:hidden ${
+                solid
+                  ? "border border-slate-200 bg-slate-100 text-foreground hover:bg-slate-200"
+                  : "bg-white/15 text-white hover:bg-white/25"
               }`}
             >
               <span className="relative block h-3 w-[18px]">
@@ -597,51 +598,53 @@ function FloatingActions() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 640);
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const body = document.body;
+      const y = window.scrollY || window.pageYOffset || doc?.scrollTop || body?.scrollTop || 0;
+      setVisible(y > 500);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    document.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const circumference = 2 * Math.PI * 21;
 
   return (
     <div
-      className={`fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 transition-all duration-500 sm:bottom-7 sm:right-7 ${
-        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
+      style={{ position: "fixed" }}
+      className={`fixed bottom-5 right-4 z-40 flex items-center transition-all duration-300 sm:bottom-6 sm:right-6 ${
+        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
       }`}
     >
-      <a
-        href={company.phoneHref}
-        aria-label={`Call ${company.phone}`}
-        className="relative grid size-12 place-items-center rounded-full bg-gradient-to-br from-brand-ember to-brand-red text-white shadow-[0_14px_30px_-10px] shadow-brand-red/70 transition-transform hover:-translate-y-0.5 lg:hidden"
-      >
-        <span className="pulse-ring absolute inset-0 rounded-full bg-brand-red/50" />
-        <Phone className="relative size-5" />
-      </a>
       <button
         type="button"
         aria-label="Back to top"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        className="group relative grid size-12 place-items-center rounded-full bg-ink text-white shadow-[0_14px_30px_-10px] shadow-ink/60 transition-transform hover:-translate-y-0.5"
+        className="group relative grid size-11 place-items-center rounded-full bg-ink text-white shadow-[0_10px_25px_-5px] shadow-ink/50 transition-transform hover:-translate-y-0.5 active:scale-95 sm:size-12"
       >
-        <svg className="absolute inset-0 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
-          <circle cx="24" cy="24" r="21" fill="none" stroke="oklch(1 0 0 / 0.12)" strokeWidth="2" />
+        <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="2" />
           <circle
             cx="24"
             cy="24"
             r="21"
             fill="none"
             stroke="url(#progress-gradient)"
-            strokeWidth="2"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={circumference * (1 - progress)}
           />
           <defs>
             <linearGradient id="progress-gradient" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="oklch(0.6 0.2 278)" />
-              <stop offset="100%" stopColor="oklch(0.6 0.21 25)" />
+              <stop offset="0%" stopColor="#4f46e5" />
+              <stop offset="100%" stopColor="#e11d48" />
             </linearGradient>
           </defs>
         </svg>
