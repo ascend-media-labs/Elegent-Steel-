@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { SiteLayout } from "@/components/SiteHeader";
 import {
   ApplicationsGrid,
-  CtaSection,
   ImageGallery,
   PageHero,
   SectionEyebrow,
   SectionHeading,
+  SectionTitle,
   SizeGrid,
 } from "@/components/SiteParts";
 import { reveal } from "@/components/motion";
@@ -76,94 +76,104 @@ function ProductDetailPage() {
         </Button>
       </PageHero>
 
-      <section className="shell section-y">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-8">
-          <figure
-            data-reveal="clip"
-            className="group relative overflow-hidden rounded-xl border border-border bg-industrial shadow-sm"
-          >
-            <img
-              src={product.image}
-              alt={product.alt}
-              className="aspect-[16/10] max-h-[340px] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <figcaption className="glass absolute bottom-2.5 left-2.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white">
-              {product.heading} — stockyard photograph
-            </figcaption>
-          </figure>
+      <section className="relative overflow-hidden bg-background">
+        <div className="grid-lines-dark pointer-events-none absolute inset-0 opacity-70" />
+        <div className="shell section-y relative">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-10">
+            <figure
+              data-reveal="clip"
+              className="group relative overflow-hidden rounded-3xl border border-ink/10 bg-ink shadow-[0_28px_65px_-22px_rgba(15,18,35,0.5)]"
+            >
+              <img
+                src={product.image}
+                alt={product.alt}
+                className="aspect-[4/3] max-h-[400px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" />
+              <span className="glass absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white">
+                <span className="size-1.5 rounded-full bg-brand-red" />
+                {product.category}
+              </span>
+              <figcaption className="glass absolute bottom-4 left-4 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white">
+                {product.heading} — stockyard photograph
+              </figcaption>
+            </figure>
 
-          <div className="lg:sticky lg:top-24">
-            <div data-reveal="">
-              <SectionEyebrow>Product overview</SectionEyebrow>
-            </div>
-            <h2
-              data-reveal=""
-              style={{ "--d": "80ms" } as CSSProperties}
-              className="mt-2 font-display type-h2 font-bold"
-            >
-              {product.heading},{" "}
-              <span className="text-brand-gradient">for your next requirement.</span>
-            </h2>
-            <p
-              data-reveal=""
-              style={{ "--d": "160ms" } as CSSProperties}
-              className="mt-2.5 text-xs sm:text-sm leading-5 sm:leading-6 text-muted-foreground"
-            >
-              {product.description}
-            </p>
-
-            <div
-              {...reveal(3)}
-              className="mt-4 overflow-hidden rounded-xl border border-border bg-card"
-            >
-              <div className="flex items-center justify-between border-b border-border bg-industrial px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-                <span>Specification</span>
-                <span>{isRange ? "Range" : "Sizes"}</span>
+            <div>
+              <div
+                data-reveal=""
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card/85 px-3 py-1 shadow-xs backdrop-blur-sm"
+              >
+                <SectionEyebrow>Product overview</SectionEyebrow>
               </div>
-              <dl className="divide-y divide-border">
-                <div className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
-                  <dt className="text-muted-foreground">Category</dt>
-                  <dd className="text-right font-semibold">{product.category}</dd>
-                </div>
-                <div className="flex items-start justify-between gap-4 px-5 py-3.5 text-sm">
-                  <dt className="text-muted-foreground">Dimensions</dt>
-                  <dd className="flex flex-wrap justify-end gap-1.5">
-                    {product.sizes.map((size) => (
-                      <span
-                        key={size}
-                        className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold tabular-nums text-brand-purple"
-                      >
-                        {size}
-                      </span>
-                    ))}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
-                  <dt className="text-muted-foreground">Supplied from</dt>
-                  <dd className="text-right font-semibold">Visakhapatnam</dd>
-                </div>
-              </dl>
-            </div>
+              <SectionTitle
+                title={`${product.heading},`}
+                accent="for your next requirement."
+                className="mt-3"
+              />
+              <p
+                data-reveal=""
+                style={{ "--d": "160ms" } as CSSProperties}
+                className="mt-3 border-l-2 border-brand-red pl-3.5 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6"
+              >
+                {product.description}
+              </p>
 
-            <p
-              {...reveal(4)}
-              className="mt-3 flex items-start gap-2.5 text-xs sm:text-sm leading-5 sm:leading-6 text-muted-foreground"
-            >
-              <Check className="mt-0.5 size-4 shrink-0 text-brand-red" />
-              Share the product size and quantity you need, and our team will discuss your
-              requirements.
-            </p>
-            <div {...reveal(5)} className="mt-3.5 flex flex-wrap gap-2">
-              <Button asChild variant="corporate">
-                <Link to="/contact" search={{ product: product.title }}>
-                  Enquire about {product.title.toLowerCase()} <ArrowUpRight />
-                </Link>
-              </Button>
-              <Button asChild variant="outline">
-                <a href={company.phoneHref}>
-                  <Phone /> Call
-                </a>
-              </Button>
+              <div
+                {...reveal(3)}
+                className="grain relative mt-4 overflow-hidden rounded-2xl border border-white/10 bg-ink-gradient text-white shadow-[0_24px_55px_-20px_rgba(15,18,35,0.6)]"
+              >
+                <div className="grid-lines pointer-events-none absolute inset-0 opacity-40" />
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand-red to-transparent opacity-80" />
+                <div className="relative z-10 flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/55">
+                  <span>Specification</span>
+                  <span className="text-brand-ember">{isRange ? "Range" : "Sizes"}</span>
+                </div>
+                <dl className="relative z-10 divide-y divide-white/10">
+                  <div className="flex items-center justify-between gap-4 px-5 py-3 text-sm">
+                    <dt className="text-white/60">Category</dt>
+                    <dd className="text-right font-semibold text-white">{product.category}</dd>
+                  </div>
+                  <div className="flex items-start justify-between gap-4 px-5 py-3 text-sm">
+                    <dt className="text-white/60">Dimensions</dt>
+                    <dd className="flex flex-wrap justify-end gap-1.5">
+                      {product.sizes.map((size) => (
+                        <span
+                          key={size}
+                          className="rounded-md border border-white/15 bg-white/[0.07] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-white"
+                        >
+                          {size}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 px-5 py-3 text-sm">
+                    <dt className="text-white/60">Supplied from</dt>
+                    <dd className="text-right font-semibold text-white">Visakhapatnam</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <p
+                {...reveal(4)}
+                className="mt-3.5 flex items-start gap-2.5 text-left text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6"
+              >
+                <Check className="mt-0.5 size-4 shrink-0 text-brand-red" />
+                Share the product size and quantity you need, and our team will discuss your
+                requirements.
+              </p>
+              <div {...reveal(5)} className="mt-4 flex flex-wrap gap-2.5">
+                <Button asChild variant="corporate">
+                  <Link to="/contact" search={{ product: product.title }}>
+                    Enquire about {product.title.toLowerCase()} <ArrowUpRight />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <a href={company.phoneHref}>
+                    <Phone /> Call
+                  </a>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -254,8 +264,6 @@ function ProductDetailPage() {
           </div>
         </div>
       </section>
-
-      <CtaSection title={`Ask about ${product.title.toLowerCase()}.`} product={product.title} />
     </SiteLayout>
   );
 }

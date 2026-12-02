@@ -6,12 +6,12 @@ import { SiteLayout } from "@/components/SiteHeader";
 import {
   ApplicationsGrid,
   BusinessApproach,
-  CtaSection,
   ImageCollage,
   PageHero,
   ProductGrid,
   SectionEyebrow,
   SectionHeading,
+  SectionTitle,
   StatsBand,
 } from "@/components/SiteParts";
 import { reveal, spotlight } from "@/components/motion";
@@ -57,6 +57,8 @@ function AboutPage() {
         description="An industrial steel products business focused on billets, blooms, round bars and responsive customer service."
         image={imageSet.billets.src}
         breadcrumb={[{ label: "About us" }]}
+        heroTop="ABOUT"
+        heroBottom="ELEGANT"
       >
         <Button asChild variant="corporate" size="lg">
           <Link to="/contact">
@@ -72,13 +74,11 @@ function AboutPage() {
             <div data-reveal="">
               <SectionEyebrow>Who we are</SectionEyebrow>
             </div>
-            <h2
-              data-reveal=""
-              style={{ "--d": "80ms" } as CSSProperties}
-              className="mt-2 font-display type-h2 font-bold"
-            >
-              Built around your <span className="text-brand-gradient">steel requirements.</span>
-            </h2>
+            <SectionTitle
+              title="Built around your"
+              accent="steel requirements."
+              className="mt-2"
+            />
             <p
               data-reveal=""
               style={{ "--d": "160ms" } as CSSProperties}
@@ -105,7 +105,7 @@ function AboutPage() {
               key={title}
               {...reveal(index, undefined, 110)}
               onPointerMove={spotlight}
-              className="spotlight group relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-5 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px] hover:shadow-ink/40"
+              className="spotlight group relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-5 transition-[box-shadow,border-color] duration-500 hover:shadow-[0_24px_50px_-30px] hover:shadow-ink/40"
             >
               <span className="grid size-11 place-items-center rounded-xl bg-accent text-brand-purple transition-all duration-500 group-hover:bg-gradient-to-br group-hover:from-brand-indigo group-hover:to-brand-purple group-hover:text-white">
                 <Icon className="size-5" />
@@ -120,19 +120,18 @@ function AboutPage() {
         </div>
       </section>
 
-      <section className="grain relative isolate overflow-hidden bg-ink-gradient text-white">
-        <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-60" />
-        <div className="shell section-y">
+      <section className="relative overflow-hidden bg-background">
+        <div className="grid-lines-dark pointer-events-none absolute inset-0 opacity-70" />
+        <div className="shell section-y relative">
           <SectionHeading
-            light
             label="How we work"
             title="A practical,"
             accent="customer-focused approach."
             description="We keep the conversation focused on products, dimensions, availability and the information customers need."
           />
-          <BusinessApproach variant="dark" />
+          <BusinessApproach />
           <div className="mt-6 sm:mt-8">
-            <StatsBand dark />
+            <StatsBand />
           </div>
         </div>
       </section>
@@ -164,8 +163,6 @@ function AboutPage() {
           <ProductGrid />
         </div>
       </section>
-
-      <CtaSection title="Let's talk about your steel product requirements." />
     </SiteLayout>
   );
 }

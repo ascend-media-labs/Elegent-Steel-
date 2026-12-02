@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -35,7 +35,6 @@ import {
   galleryImages,
   imageSet,
   products,
-  tickerItems,
   type Product,
 } from "@/data/products";
 
@@ -67,9 +66,8 @@ export function SectionEyebrow({
 }) {
   return (
     <p
-      className={`inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.24em] ${
-        light ? "text-white/70" : "text-brand-purple"
-      }`}
+      className={`inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.24em] ${light ? "text-white/70" : "text-brand-purple"
+        }`}
     >
       <span className="relative flex size-2">
         <span className="absolute inset-0 rounded-full bg-brand-red" />
@@ -80,6 +78,63 @@ export function SectionEyebrow({
   );
 }
 
+export function SectionTitle({
+  title,
+  accent,
+  light = false,
+  align = "left",
+  compact = false,
+  className = "",
+}: {
+  title: string;
+  accent?: string | undefined;
+  light?: boolean;
+  align?: "left" | "center";
+  compact?: boolean;
+  className?: string;
+}) {
+  const centered = align === "center";
+  const strokeColor = light ? "var(--brand-ember)" : "var(--brand-red)";
+
+  return (
+    <h2
+      data-reveal=""
+      style={{ "--d": "80ms" } as CSSProperties}
+      className={`group flex flex-col font-display font-bold leading-[1.12] tracking-tight ${
+        centered ? "items-center text-center" : "items-start text-left"
+      } ${className}`}
+    >
+      <span
+        className={`${
+          compact
+            ? "text-[clamp(1.1rem,1.5vw,1.35rem)]"
+            : "text-[clamp(1.35rem,2.2vw,1.95rem)] lg:whitespace-nowrap"
+        } ${light ? "text-white" : "text-ink"}`}
+      >
+        {title}
+      </span>
+      {accent && (
+        <span
+          className={`italic ${
+            compact
+              ? "text-[clamp(1.15rem,1.6vw,1.45rem)]"
+              : "text-[clamp(1.4rem,2.3vw,2.05rem)] lg:whitespace-nowrap"
+          } text-transparent transition-colors duration-300 ${
+            light ? "group-hover:text-brand-ember" : "group-hover:text-brand-red"
+          }`}
+          style={{
+            fontFamily: "'Archivo Black', sans-serif",
+            fontWeight: 400,
+            WebkitTextStroke: `1.25px ${strokeColor}`,
+          }}
+        >
+          {accent}
+        </span>
+      )}
+    </h2>
+  );
+}
+
 export function SectionHeading({
   label,
   title,
@@ -87,6 +142,7 @@ export function SectionHeading({
   description,
   light = false,
   align = "left",
+  singleLineDescription = false,
   action,
 }: {
   label: string;
@@ -95,43 +151,32 @@ export function SectionHeading({
   description?: string;
   light?: boolean;
   align?: "left" | "center";
+  singleLineDescription?: boolean;
   action?: ReactNode;
 }) {
   const centered = align === "center";
   return (
     <div
-      className={`mb-4 flex flex-col gap-3 sm:mb-6 ${
-        centered ? "items-center text-center" : "md:flex-row md:items-end md:justify-between"
-      }`}
+      className={`mb-3 flex flex-col gap-2 sm:mb-4 ${centered ? "items-center text-center" : "md:flex-row md:items-end md:justify-between"
+        }`}
     >
-      <div className={centered ? "max-w-3xl" : "max-w-3xl"}>
+      <div className={singleLineDescription ? "min-w-0 flex-1" : "max-w-3xl"}>
         <div data-reveal="">
           <SectionEyebrow light={light}>{label}</SectionEyebrow>
         </div>
-        <h2
-          data-reveal=""
-          style={{ "--d": "80ms" } as CSSProperties}
-          className={`mt-1.5 font-display type-h2 font-bold ${
-            light ? "text-white" : "text-foreground"
-          }`}
-        >
-          {title}
-          {accent && (
-            <>
-              {" "}
-              <span className={light ? "text-ember-gradient" : "text-brand-gradient"}>
-                {accent}
-              </span>
-            </>
-          )}
-        </h2>
+        <SectionTitle
+          title={title}
+          accent={accent}
+          light={light}
+          align={align}
+          className="mt-1.5"
+        />
         {description && (
           <p
             data-reveal=""
             style={{ "--d": "160ms" } as CSSProperties}
-            className={`mt-1.5 max-w-2xl text-xs leading-5 sm:text-sm sm:leading-6 ${centered ? "mx-auto" : ""} ${
-              light ? "text-white/65" : "text-muted-foreground"
-            }`}
+            className={`mt-1.5 text-xs leading-5 sm:text-sm sm:leading-6 ${singleLineDescription ? "max-w-none lg:whitespace-nowrap" : "max-w-2xl"} ${centered ? "mx-auto" : ""} ${light ? "text-white/65" : "text-muted-foreground"
+              }`}
           >
             {description}
           </p>
@@ -154,14 +199,14 @@ export function Breadcrumbs({ items }: { items: { label: string; to?: SitePath }
   return (
     <nav
       aria-label="Breadcrumb"
-      className="glass fade-up inline-flex flex-wrap items-center gap-2 rounded-full px-4 py-1.5 text-xs text-white/70"
+      className="fade-up inline-flex flex-wrap items-center gap-2 text-xs text-white/60"
     >
       <Link to="/" className="transition-colors hover:text-white">
         Home
       </Link>
       {items.map((item, index) => (
         <span key={`${item.label}-${index}`} className="flex items-center gap-2">
-          <span aria-hidden="true" className="text-white/30">
+          <span aria-hidden="true" className="text-white/35">
             /
           </span>
           {item.to ? (
@@ -169,7 +214,7 @@ export function Breadcrumbs({ items }: { items: { label: string; to?: SitePath }
               {item.label}
             </Link>
           ) : (
-            <span aria-current="page" className="font-semibold text-white">
+            <span aria-current="page" className="font-medium text-white/85">
               {item.label}
             </span>
           )}
@@ -179,7 +224,7 @@ export function Breadcrumbs({ items }: { items: { label: string; to?: SitePath }
   );
 }
 
-function HeroBackdrop({ image }: { image: string }) {
+function HeroImageBackdrop({ image }: { image: string }) {
   return (
     <>
       <div className="absolute inset-0 -z-20 overflow-hidden">
@@ -191,37 +236,172 @@ function HeroBackdrop({ image }: { image: string }) {
           className="ken-burns size-full object-cover"
         />
       </div>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/80 to-ink/30" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-ink via-ink/60 to-transparent" />
-      <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-70" />
-      <div className="orb pointer-events-none absolute -right-32 top-1/4 -z-10 size-[420px] rounded-full bg-brand-purple/35 blur-[120px]" />
+      <div className="absolute inset-0 -z-10 bg-ink/60" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-ink/85 via-ink/35 to-transparent" />
+      <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-75" />
     </>
   );
 }
 
-function ScrollCue({ className = "" }: { className?: string }) {
+function HeroVideoBackdrop({ poster }: { poster: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      videoRef.current?.pause();
+    }
+  }, []);
+
   return (
-    <span
-      aria-hidden="true"
-      className={`flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/50 ${className}`}
-    >
-      <span className="relative h-10 w-px overflow-hidden bg-white/15">
-        <span className="scroll-cue absolute inset-x-0 top-0 h-1/2 bg-white" />
-      </span>
-      Scroll
-    </span>
+    <>
+      <div className="absolute inset-0 -z-20 overflow-hidden">
+        <video
+          ref={videoRef}
+          src="/assets/hero-steel.webm"
+          poster={poster}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          className="size-full object-cover"
+        />
+      </div>
+      <div className="absolute inset-0 -z-10 bg-ink/55" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-ink/80 via-ink/25 to-transparent" />
+      <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-75" />
+    </>
   );
+}
+
+function TiltHeroHeading({
+  eyebrow,
+  topText,
+  bottomText,
+  align = "center",
+  size = "hero",
+}: {
+  eyebrow: string;
+  topText: string;
+  bottomText: string;
+  align?: "center" | "left";
+  size?: "hero" | "page";
+}) {
+  const tiltRef = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, active: false });
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
+  const updateTilt = (clientX: number, clientY: number) => {
+    if (reducedMotion || !tiltRef.current) return;
+    const rect = tiltRef.current.getBoundingClientRect();
+    const x = (clientX - rect.left) / rect.width - 0.5;
+    const y = (clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      rotateX: Number((-y * 18).toFixed(2)),
+      rotateY: Number((x * 22).toFixed(2)),
+      active: true,
+    });
+  };
+
+  const resetTilt = () => {
+    setTilt({ rotateX: 0, rotateY: 0, active: false });
+  };
+
+  const handleTouch = (event: React.TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    if (touch) updateTilt(touch.clientX, touch.clientY);
+  };
+
+  const textSize =
+    size === "hero"
+      ? "text-[clamp(2.5rem,10.5vw,8.5rem)]"
+      : "text-[clamp(2.1rem,7vw,5.5rem)]";
+  const isLeft = align === "left";
+
+  return (
+    <div
+      ref={tiltRef}
+      onPointerDown={(event) => updateTilt(event.clientX, event.clientY)}
+      onPointerMove={(event) => updateTilt(event.clientX, event.clientY)}
+      onPointerLeave={resetTilt}
+      onTouchStart={handleTouch}
+      onTouchMove={handleTouch}
+      onTouchEnd={resetTilt}
+      onTouchCancel={resetTilt}
+      className={`relative flex cursor-default ${isLeft ? "justify-start" : "justify-center"}`}
+      style={{ perspective: "1000px" }}
+    >
+      <div
+        className={`flex flex-col select-none will-change-transform ${isLeft ? "items-start text-left" : "items-center text-center"
+          }`}
+        style={{
+          transformStyle: "preserve-3d",
+          transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) scale3d(${tilt.active ? "1.04, 1.04, 1.04" : "1, 1, 1"
+            })`,
+          transition: tilt.active
+            ? "transform 120ms cubic-bezier(0.22, 1, 0.36, 1)"
+            : "transform 500ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      >
+        <p
+          className="mb-2 text-[11px] font-bold uppercase tracking-[0.45em] text-brand-red sm:text-xs"
+          style={{ transform: "translateZ(25px)" }}
+        >
+          {eyebrow}
+        </p>
+        <h1
+          className={`group flex flex-col uppercase leading-[0.78] tracking-tight ${isLeft ? "items-start" : "items-center"
+            }`}
+          style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
+        >
+          <span
+            className={`${textSize} text-white drop-shadow-[0_12px_32px_rgba(0,0,0,0.55)]`}
+            style={{
+              WebkitTextStroke: "2px rgba(255, 255, 255, 0.95)",
+              transform: "translateZ(50px)",
+            }}
+          >
+            {topText}
+          </span>
+          <span
+            className={`-mt-1 ${textSize} transition-colors duration-300 group-hover:text-brand-red group-hover:[-webkit-text-stroke-color:var(--brand-red)] sm:-mt-2 ${
+              tilt.active
+                ? "text-brand-red [-webkit-text-stroke-color:var(--brand-red)]"
+                : "text-transparent"
+            }`}
+            style={{
+              WebkitTextStroke: "2.5px rgba(255, 255, 255, 0.95)",
+              transform: "translateZ(30px)",
+            }}
+          >
+            {bottomText}
+          </span>
+        </h1>
+      </div>
+    </div>
+  );
+}
+
+function splitHeroWords(breadcrumbLabel: string, fallbackTop: string, fallbackBottom: string) {
+  const words = breadcrumbLabel.trim().split(/\s+/);
+  if (words.length >= 2) {
+    return { top: words[0]!, bottom: words.slice(1).join(" ") };
+  }
+  return { top: fallbackTop, bottom: fallbackBottom };
 }
 
 export function PageHero({
   label,
   title,
-  accent,
-  description,
   image,
   breadcrumb,
-  children,
-  meta,
+  heroTop,
+  heroBottom,
 }: {
   label: string;
   title: string;
@@ -232,241 +412,70 @@ export function PageHero({
   compact?: boolean;
   children?: ReactNode;
   meta?: { label: string; value: string }[];
+  heroTop?: string;
+  heroBottom?: string;
 }) {
+  const lastCrumb = breadcrumb[breadcrumb.length - 1]?.label ?? title;
+  const derived = splitHeroWords(lastCrumb, lastCrumb, "ELEGANT");
+  const topText = heroTop ?? derived.top;
+  const bottomText = heroBottom ?? derived.bottom;
+
   return (
-    <section className="grain relative isolate flex min-h-[220px] items-end overflow-hidden bg-ink text-white sm:min-h-[260px] lg:min-h-[340px]">
-      <HeroBackdrop image={image} />
-      <div className="shell pb-6 pt-18 sm:pb-7 sm:pt-20 lg:pb-8 lg:pt-32">
-        <Breadcrumbs items={breadcrumb} />
-        <div className="fade-up mt-2.5" style={{ "--d": "80ms" } as CSSProperties}>
-          <SectionEyebrow light>{label}</SectionEyebrow>
+    <section className="grain relative isolate flex min-h-[280px] items-end overflow-hidden bg-ink text-white sm:min-h-[340px] lg:min-h-[400px]">
+      <HeroImageBackdrop image={image} />
+      <div className="shell pb-10 pt-24 sm:pb-12 sm:pt-28 lg:pb-14 lg:pt-36">
+        <div className="mb-4">
+          <Breadcrumbs items={breadcrumb} />
         </div>
-        <h1 className="mt-2 max-w-5xl font-display type-page font-bold">
-          <SplitWords text={title} accent={accent} baseDelay={200} />
-        </h1>
-        <div className="mt-3 grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div>
-            <p
-              className="fade-up max-w-2xl text-xs leading-5 text-white/75 sm:text-sm sm:leading-6"
-              style={{ "--d": "650ms" } as CSSProperties}
-            >
-              {description}
-            </p>
-            {children && (
-              <div
-                className="fade-up mt-3 flex flex-wrap gap-2"
-                style={{ "--d": "800ms" } as CSSProperties}
-              >
-                {children}
-              </div>
-            )}
-          </div>
-          <div className="flex flex-wrap items-end gap-2 lg:justify-end">
-            {meta?.map((item, index) => (
-              <div
-                key={item.label}
-                className="glass fade-up min-w-28 rounded-xl px-3.5 py-2"
-                style={{ "--d": `${900 + index * 100}ms` } as CSSProperties}
-              >
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
-                  {item.label}
-                </p>
-                <p className="mt-0.5 font-display text-sm font-bold sm:text-base">{item.value}</p>
-              </div>
-            ))}
-            {!meta && <ScrollCue className="hidden lg:flex" />}
-          </div>
-        </div>
+        <TiltHeroHeading
+          eyebrow={label}
+          topText={topText}
+          bottomText={bottomText}
+          align="left"
+          size="page"
+        />
       </div>
-      <span className="absolute bottom-0 left-0 h-1 w-40 bg-gradient-to-r from-brand-red to-brand-ember" />
     </section>
   );
 }
 
-const heroSlides = [
-  { image: imageSet.billets, product: products[0]! },
-  { image: imageSet.roundBars, product: products[2]! },
-  { image: imageSet.blooms, product: products[1]! },
-];
-const SLIDE_MS = 7000;
-
 export function HomeHero() {
-  const [index, setIndex] = useState(0);
-  const [autoplay, setAutoplay] = useState(true);
-  const count = heroSlides.length;
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setAutoplay(false);
-  }, []);
-
-  useEffect(() => {
-    if (!autoplay) return undefined;
-    const timer = window.setTimeout(() => setIndex((current) => (current + 1) % count), SLIDE_MS);
-    return () => window.clearTimeout(timer);
-  }, [index, autoplay, count]);
-
-  const go = (next: number) => setIndex((next + count) % count);
-  const active = heroSlides[index] ?? heroSlides[0]!;
-
   return (
-    <section className="grain relative isolate flex min-h-[440px] flex-col overflow-hidden bg-ink text-white sm:min-h-[480px] lg:min-h-[520px]">
-      <div className="absolute inset-0 -z-20">
-        {heroSlides.map((slide, slideIndex) => (
-          <div
-            key={slide.image.src}
-            aria-hidden={slideIndex !== index}
-            className={`absolute inset-0 overflow-hidden transition-opacity duration-[1400ms] ease-out ${
-              slideIndex === index ? "opacity-100" : "opacity-0"
-            }`}
+    <section className="grain relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden bg-ink text-white">
+      <HeroVideoBackdrop poster={imageSet.billets.src} />
+      <div className="shell relative flex flex-col items-center py-16 pt-24 sm:py-20 sm:pt-28">
+        <TiltHeroHeading
+          eyebrow={company.city}
+          topText="ELEGANT"
+          bottomText="METALS"
+          align="center"
+          size="hero"
+        />
+      </div>
+      <div className="shell pointer-events-none absolute inset-x-0 bottom-7 flex justify-end sm:bottom-10">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-7 sm:gap-10">
+          <Link
+            to="/products"
+            className="group relative inline-flex items-center gap-2.5 pb-1.5 font-display text-sm font-bold tracking-wide text-white/90 transition-colors duration-200 hover:text-white sm:text-base"
           >
-            <img
-              src={slide.image.src}
-              alt={slideIndex === index ? slide.image.alt : ""}
-              fetchPriority={slideIndex === 0 ? "high" : "low"}
-              className={`size-full object-cover ${slideIndex === index ? "ken-burns" : ""}`}
+            <span>Products</span>
+            <ArrowRight className="size-4 text-white transition-transform duration-300 group-hover:translate-x-1" />
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 rounded-full bg-white/70 transition-transform duration-300 group-hover:scale-x-100"
             />
-          </div>
-        ))}
-      </div>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/75 to-ink/10" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
-      <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-80" />
-      <div className="orb pointer-events-none absolute -left-40 bottom-0 -z-10 size-[520px] rounded-full bg-brand-purple/40 blur-[140px]" />
-
-      <div className="shell flex flex-1 items-end pb-6 pt-18 sm:pb-7 sm:pt-20 lg:pb-8 lg:pt-32">
-        <div className="grid w-full items-end gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div>
-            <div className="glass fade-up inline-flex items-center gap-2 rounded-full py-1 pl-2 pr-3 text-xs font-medium text-white/85">
-              <span className="rounded-full bg-gradient-to-r from-brand-ember to-brand-red px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                Steel
-              </span>
-              Billets · Blooms · Round bars — {company.city}
-            </div>
-            <h1 className="mt-3 font-display type-hero font-bold">
-              <SplitWords text="Strength that shapes" accent="industries." baseDelay={250} />
-            </h1>
-            <p
-              className="fade-up mt-2 max-w-xl text-xs leading-5 text-white/75 sm:text-sm sm:leading-6"
-              style={{ "--d": "800ms" } as CSSProperties}
-            >
-              Quality-focused steel products, supplied with care, reliability and a commitment to
-              industrial excellence.
-            </p>
-            <div
-              className="fade-up mt-3.5 flex flex-wrap gap-2"
-              style={{ "--d": "950ms" } as CSSProperties}
-            >
-              <Button asChild variant="corporate">
-                <Link to="/products">
-                  Explore products <ArrowRight />
-                </Link>
-              </Button>
-              <Button asChild variant="hero">
-                <Link to="/contact">
-                  Talk to our team <ArrowUpRight />
-                </Link>
-              </Button>
-            </div>
-          </div>
-
-          <div
-            className="glass fade-up rounded-2xl p-4 sm:p-4.5"
-            style={{ "--d": "1100ms" } as CSSProperties}
+          </Link>
+          <Link
+            to="/contact"
+            className="group relative inline-flex items-center gap-2.5 pb-1.5 font-display text-sm font-bold tracking-wide text-white transition-colors duration-200 hover:text-brand-ember sm:text-base"
           >
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.2em] text-white/55">
-              <span>Now showing</span>
-              <span className="tabular-nums">
-                <span className="text-white">0{index + 1}</span> / 0{count}
-              </span>
-            </div>
-            <div key={index} className="fade-up mt-3" aria-live="polite">
-              <p className="font-display text-xl font-bold">{active.product.heading}</p>
-              <p className="mt-0.5 text-xs text-white/60">{active.product.sizes.join(" · ")}</p>
-            </div>
-            <div className="mt-3.5 grid grid-cols-3 gap-2">
-              {heroSlides.map((slide, slideIndex) => (
-                <button
-                  key={slide.image.src}
-                  type="button"
-                  onClick={() => go(slideIndex)}
-                  aria-label={`Show ${slide.product.heading}`}
-                  aria-current={slideIndex === index ? "true" : undefined}
-                  className="group/dot py-1.5 text-left"
-                >
-                  <span className="block h-[3px] overflow-hidden rounded-full bg-white/20">
-                    {slideIndex === index && (
-                      <span
-                        key={`${index}-${autoplay}`}
-                        className={`block h-full rounded-full bg-gradient-to-r from-brand-ember to-brand-red ${
-                          autoplay ? "progress-fill" : ""
-                        }`}
-                        style={{ "--dur": `${SLIDE_MS}ms` } as CSSProperties}
-                      />
-                    )}
-                    {slideIndex < index && <span className="block h-full bg-white/60" />}
-                  </span>
-                  <span
-                    className={`mt-1.5 block truncate text-[11px] font-semibold transition-colors ${
-                      slideIndex === index
-                        ? "text-white"
-                        : "text-white/45 group-hover/dot:text-white/80"
-                    }`}
-                  >
-                    {slide.product.title}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div className="mt-3.5 flex items-center justify-between border-t border-white/10 pt-3">
-              <Link
-                to="/products/$productSlug"
-                params={{ productSlug: active.product.slug }}
-                className="link-underline text-xs font-semibold text-white/85 hover:text-white"
-              >
-                View product
-              </Link>
-              <div className="flex gap-1.5">
-                <button
-                  type="button"
-                  aria-label="Previous slide"
-                  onClick={() => go(index - 1)}
-                  className="grid size-8 place-items-center rounded-full border border-white/20 transition hover:bg-white hover:text-ink"
-                >
-                  <ArrowLeft className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next slide"
-                  onClick={() => go(index + 1)}
-                  className="grid size-8 place-items-center rounded-full border border-white/20 transition hover:bg-white hover:text-ink"
-                >
-                  <ArrowRight className="size-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="border-t border-white/10">
-        <div className="shell flex items-center justify-between gap-4 py-2.5 sm:py-3">
-          <ul className="grid flex-1 gap-x-6 gap-y-1 sm:grid-cols-3">
-            {[
-              "Quality-focused products",
-              "Industrial steel solutions",
-              "Reliable business support",
-            ].map((label, i) => (
-              <li
-                key={label}
-                className="fade-up flex items-center gap-2 text-xs font-medium text-white/75"
-                style={{ "--d": `${1200 + i * 100}ms` } as CSSProperties}
-              >
-                <CircleCheck className="size-3.5 shrink-0 text-brand-ember" />
-                {label}
-              </li>
-            ))}
-          </ul>
-          <ScrollCue className="hidden md:flex" />
+            <span>Request a quote</span>
+            <ArrowUpRight className="size-4 text-brand-red transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-brand-red shadow-[0_0_12px_rgba(239,68,68,0.65)] transition-all duration-300 group-hover:bg-brand-ember group-hover:shadow-[0_0_16px_rgba(251,146,60,0.85)]"
+            />
+          </Link>
         </div>
       </div>
     </section>
@@ -477,25 +486,33 @@ export function HomeHero() {
 /*  Bands                                                                     */
 /* -------------------------------------------------------------------------- */
 
+const brandMarqueeItems = Array.from({ length: 4 }, () => "ELEGANT METALS AND MINERALS");
+
 export function TickerBand() {
   return (
     <section
-      aria-label="Listed product dimensions"
-      className="relative overflow-hidden border-y border-white/10 bg-ink py-3 text-white"
+      aria-label="Elegant Metals and Minerals"
+      className="relative overflow-hidden border-b border-border bg-background py-2.5 sm:py-3"
     >
-      <Marquee
-        items={tickerItems}
-        speed={42}
-        className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70 sm:text-xs"
-        separator={
-          <svg viewBox="0 0 24 24" className="size-2.5 shrink-0 text-brand-red" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z"
+      <div
+        style={{
+          fontFamily: "'Archivo Black', sans-serif",
+          fontWeight: 400,
+          WebkitTextStroke: "1.25px rgba(15, 18, 35, 0.35)",
+        }}
+      >
+        <Marquee
+          items={brandMarqueeItems}
+          speed={34}
+          className="select-none text-[clamp(2rem,5vw,3.75rem)] uppercase leading-none tracking-tight text-transparent"
+          separator={
+            <span
+              aria-hidden="true"
+              className="mx-2 size-2.5 shrink-0 rounded-full bg-brand-red/70"
             />
-          </svg>
-        }
-      />
+          }
+        />
+      </div>
     </section>
   );
 }
@@ -503,32 +520,43 @@ export function TickerBand() {
 export function StatsBand({ dark = false }: { dark?: boolean }) {
   return (
     <dl
-      className={`grid grid-cols-2 overflow-hidden rounded-2xl border lg:grid-cols-4 ${
-        dark ? "border-white/10 bg-white/[0.03]" : "border-border bg-card"
-      }`}
+      className={`grain relative grid grid-cols-2 overflow-hidden rounded-3xl border shadow-[0_28px_70px_-28px_rgba(15,18,35,0.45)] lg:grid-cols-4 ${dark
+        ? "border-white/15 bg-white/[0.04] backdrop-blur-md"
+        : "border-ink/10 bg-ink-gradient text-white"
+        }`}
     >
+      <div className="grid-lines pointer-events-none absolute inset-0 opacity-45" />
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand-red to-transparent opacity-80" />
       {catalogueStats.map((stat, index) => (
         <div
           key={stat.label}
           {...reveal(index)}
-          className={`relative flex flex-col p-3.5 sm:p-5 ${index % 2 === 1 ? "border-l" : ""} ${
-            index >= 2 ? "border-t lg:border-t-0" : ""
-          } ${index === 2 ? "lg:border-l" : ""} ${dark ? "border-white/10" : "border-border"}`}
+          onPointerMove={spotlight}
+          className={`spotlight group relative flex flex-col justify-between p-4 transition-colors hover:bg-white/[0.04] sm:p-5 ${index % 2 === 1 ? "border-l" : ""
+            } ${index >= 2 ? "border-t lg:border-t-0" : ""} ${index === 2 ? "lg:border-l" : ""
+            } border-white/10`}
         >
-          <dt
-            className={`order-2 mt-1.5 text-xs font-medium leading-4 sm:text-xs ${
-              dark ? "text-white/60" : "text-muted-foreground"
-            }`}
-          >
-            {stat.label}
-          </dt>
+          <span className="mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">
+            <span>0{index + 1}</span>
+            <span className="size-1.5 rounded-full bg-brand-ember/70 transition-transform duration-300 group-hover:scale-150 group-hover:bg-brand-red" />
+          </span>
           <dd
-            className={`whitespace-nowrap font-display type-stat font-bold ${
-              dark ? "text-metal" : "text-brand-gradient"
-            }`}
+            className="whitespace-nowrap text-[clamp(2rem,3.4vw,3rem)] leading-none tracking-tight text-transparent transition-colors duration-300 group-hover:text-white"
+            style={{
+              fontFamily: "'Archivo Black', sans-serif",
+              fontWeight: 400,
+              WebkitTextStroke: "1.5px rgba(255, 255, 255, 0.85)",
+            }}
           >
             <CountUp to={stat.value} suffix={stat.suffix} />
           </dd>
+          <span
+            aria-hidden="true"
+            className="my-2.5 block h-[2px] w-10 bg-white/15 transition-all duration-300 group-hover:w-20 group-hover:bg-brand-red"
+          />
+          <dt className="text-[10px] font-bold uppercase leading-4 tracking-[0.18em] text-white/60 transition-colors duration-300 group-hover:text-brand-red sm:text-[11px]">
+            {stat.label}
+          </dt>
         </div>
       ))}
     </dl>
@@ -539,34 +567,107 @@ export function StatsBand({ dark = false }: { dark?: boolean }) {
 /*  Products                                                                  */
 /* -------------------------------------------------------------------------- */
 
-export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+const cardFireSparks = [
+  { left: "10%", bottom: "4%", sx: "-8px", sy: "-68px", sd: "1.6s", sdel: "0s" },
+  { left: "18%", bottom: "6%", sx: "12px", sy: "-84px", sd: "2.0s", sdel: "0.35s" },
+  { left: "27%", bottom: "2%", sx: "-14px", sy: "-74px", sd: "1.7s", sdel: "0.7s" },
+  { left: "36%", bottom: "8%", sx: "8px", sy: "-92px", sd: "2.1s", sdel: "0.15s" },
+  { left: "45%", bottom: "3%", sx: "-10px", sy: "-78px", sd: "1.55s", sdel: "0.5s" },
+  { left: "54%", bottom: "5%", sx: "14px", sy: "-88px", sd: "1.9s", sdel: "0.9s" },
+  { left: "63%", bottom: "2%", sx: "-6px", sy: "-70px", sd: "1.75s", sdel: "0.25s" },
+  { left: "72%", bottom: "7%", sx: "10px", sy: "-95px", sd: "2.2s", sdel: "0.6s" },
+  { left: "81%", bottom: "4%", sx: "-12px", sy: "-76px", sd: "1.65s", sdel: "0.1s" },
+  { left: "89%", bottom: "6%", sx: "9px", sy: "-82px", sd: "1.95s", sdel: "0.8s" },
+];
+
+export function CardFireOverlay() {
+  return (
+    <>
+      <div className="grid-lines pointer-events-none absolute inset-0 opacity-40" />
+      <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] bg-gradient-to-r from-transparent via-brand-red to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-100" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 overflow-hidden opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+      >
+        <span className="absolute inset-x-0 -bottom-2 h-24 bg-[radial-gradient(ellipse_at_bottom,rgba(255,95,20,0.42)_0%,rgba(220,38,38,0.14)_48%,transparent_78%)] blur-md" />
+        <span className="absolute inset-x-6 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-brand-ember to-transparent shadow-[0_0_14px_2px_rgba(255,90,20,0.9)]" />
+        {cardFireSparks.map((spark, sparkIndex) => (
+          <span
+            key={sparkIndex}
+            className="card-spark absolute size-[3px] rounded-full bg-amber-300 shadow-[0_0_8px_2px_rgba(251,146,60,0.95)]"
+            style={
+              {
+                left: spark.left,
+                bottom: spark.bottom,
+                "--sx": spark.sx,
+                "--sy": spark.sy,
+                "--sd": spark.sd,
+                "--sdel": spark.sdel,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+export const darkSteelCardClass =
+  "grain spotlight group relative overflow-hidden rounded-2xl border border-white/10 bg-ink-gradient text-white shadow-[0_22px_50px_-20px_rgba(15,18,35,0.65)] transition-[box-shadow,border-color] duration-500 ease-out hover:border-brand-red/55 hover:shadow-[0_28px_60px_-18px_rgba(255,90,20,0.35)]";
+
+export function ProductCard({
+  product,
+  index = 0,
+  hoverState = "idle",
+}: {
+  product: Product;
+  index?: number;
+  hoverState?: "idle" | "active" | "recessed";
+}) {
+  const stateClass =
+    hoverState === "active"
+      ? "z-20 scale-[1.04] border-brand-red/70 opacity-100 shadow-[0_24px_65px_-10px_rgba(255,90,20,0.55),0_0_30px_rgba(220,38,38,0.35)]"
+      : hoverState === "recessed"
+        ? "z-0 scale-[0.94] opacity-75"
+        : "z-10 scale-100 opacity-100";
+
   return (
     <article
       {...reveal(index, undefined, 120)}
       onPointerMove={spotlight}
-      className="spotlight group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card p-1.5 transition-[transform,box-shadow,border-color] duration-500 ease-out hover:-translate-y-1 hover:border-brand-indigo/25 hover:shadow-[0_20px_40px_-25px] hover:shadow-ink/40"
+      className={`${darkSteelCardClass} flex w-full min-w-0 flex-col transition-[transform,opacity,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${stateClass}`}
     >
-      <div className="relative aspect-[16/10] max-h-[180px] overflow-hidden rounded-lg bg-industrial">
+      <CardFireOverlay />
+
+      <div className="relative aspect-[16/9] max-h-[155px] overflow-hidden">
         <img
           src={product.image}
           alt={product.alt}
           loading="lazy"
-          className="size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.08]"
+          className="size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110 [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-ink/10 opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
-        <span className="glass absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/40 via-transparent to-transparent" />
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
+          <span className="size-1.5 rounded-full bg-brand-red" />
           {product.category}
         </span>
-        <span className="absolute right-3 top-2.5 font-display text-xs font-bold tabular-nums text-white/80">
+        <span
+          className="absolute right-3.5 top-2 select-none text-2xl tabular-nums text-white/20 transition-colors duration-500 group-hover:text-brand-ember/60"
+          style={{ fontFamily: "'Archivo Black', sans-serif" }}
+        >
           0{index + 1}
         </span>
-        <span className="absolute bottom-2.5 left-3 flex items-center gap-1.5 text-[11px] font-semibold text-white">
-          <Ruler className="size-3" />
+        <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-sm">
+          <Ruler className="size-3 text-brand-ember" />
           {product.sizes.length > 1 ? `${product.sizes.length} listed sizes` : "Diameter range"}
         </span>
       </div>
-      <div className="relative z-[2] flex flex-1 flex-col p-3 sm:p-4">
-        <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight">
+
+      <div className="relative z-[2] flex flex-1 flex-col p-4">
+        <h3
+          className="text-lg uppercase tracking-tight text-white transition-colors duration-300 group-hover:text-brand-ember sm:text-xl"
+          style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
+        >
           <Link
             to="/products/$productSlug"
             params={{ productSlug: product.slug }}
@@ -575,24 +676,24 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             {product.heading}
           </Link>
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
+        <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-white/65">
           {product.description}
         </p>
         <div className="mt-2.5 flex flex-wrap gap-1">
           {product.sizes.map((size) => (
             <span
               key={size}
-              className="rounded-full border border-border bg-industrial px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-foreground/80 sm:text-[11px]"
+              className="rounded-md border border-white/12 bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white/85 backdrop-blur-sm transition-colors group-hover:border-white/20"
             >
               {size}
             </span>
           ))}
         </div>
-        <div className="mt-auto flex items-center justify-between pt-3">
-          <span className="text-xs sm:text-sm font-semibold text-foreground transition-colors group-hover:text-brand-red">
-            Explore {product.title.toLowerCase()}
+        <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-3">
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/80 transition-colors group-hover:text-white">
+            Explore {product.title}
           </span>
-          <span className="grid size-9 place-items-center rounded-full border border-border transition-all duration-500 group-hover:rotate-0 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red group-hover:text-white -rotate-45">
+          <span className="grid size-8 place-items-center rounded-full border border-white/20 bg-white/[0.05] text-white transition-all duration-500 -rotate-45 group-hover:rotate-0 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red group-hover:shadow-[0_0_20px_rgba(239,68,68,0.5)]">
             <ArrowRight className="size-3.5" />
           </span>
         </div>
@@ -602,11 +703,31 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
 }
 
 export function ProductGrid() {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {products.map((product, index) => (
-        <ProductCard key={product.slug} product={product} index={index} />
-      ))}
+    <div
+      onMouseLeave={() => setHoveredIndex(null)}
+      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {products.map((product, index) => {
+        const hoverState =
+          hoveredIndex === null ? "idle" : hoveredIndex === index ? "active" : "recessed";
+        return (
+          <div
+            key={product.slug}
+            onMouseEnter={() => setHoveredIndex(index)}
+            onTouchStart={() => setHoveredIndex(index)}
+            onTouchEnd={() => setHoveredIndex(null)}
+            onTouchCancel={() => setHoveredIndex(null)}
+            onFocus={() => setHoveredIndex(index)}
+            onBlur={() => setHoveredIndex(null)}
+            className={`relative flex min-w-0 ${hoveredIndex === index ? "z-20" : "z-10"}`}
+          >
+            <ProductCard product={product} index={index} hoverState={hoverState} />
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -621,20 +742,23 @@ export function SizeGrid({ sizes, dense = false }: { sizes: string[]; dense?: bo
           key={size}
           {...reveal(index, "scale", 70)}
           onPointerMove={spotlight}
-          className="spotlight group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all duration-500 hover:-translate-y-1 hover:border-brand-indigo/30 hover:shadow-[0_24px_50px_-30px] hover:shadow-brand-purple/50"
+          className={`${darkSteelCardClass} p-5`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          <CardFireOverlay />
+          <div className="relative z-10 flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">
               Size {String(index + 1).padStart(2, "0")}
             </span>
-            <span className="grid size-8 place-items-center rounded-full bg-accent text-brand-purple transition-colors duration-500 group-hover:bg-brand-purple group-hover:text-white">
+            <span className="grid size-8 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-brand-ember transition-colors duration-500 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red group-hover:text-white">
               <Ruler className="size-3.5" />
             </span>
           </div>
-          <p className="mt-6 font-display text-2xl font-bold tabular-nums tracking-tight sm:text-[1.65rem]">
+          <p
+            className="relative z-10 mt-6 text-2xl tabular-nums tracking-tight text-white transition-colors duration-300 group-hover:text-brand-ember sm:text-[1.65rem]"
+            style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
+          >
             {size}
           </p>
-          <span className="absolute bottom-0 left-0 h-[3px] w-0 bg-gradient-to-r from-brand-purple to-brand-red transition-all duration-700 group-hover:w-full" />
         </div>
       ))}
     </div>
@@ -643,8 +767,10 @@ export function SizeGrid({ sizes, dense = false }: { sizes: string[]; dense?: bo
 
 export function ProductSpecTable() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="hidden grid-cols-[1.1fr_1fr_2fr_auto] gap-4 border-b border-border bg-industrial px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground md:grid">
+    <div className="grain relative overflow-hidden rounded-2xl border border-white/10 bg-ink-gradient text-white shadow-[0_24px_60px_-22px_rgba(15,18,35,0.6)]">
+      <div className="grid-lines pointer-events-none absolute inset-0 opacity-40" />
+      <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] bg-gradient-to-r from-transparent via-brand-red to-transparent opacity-75" />
+      <div className="relative z-10 hidden grid-cols-[1.15fr_1fr_2fr_auto] gap-4 border-b border-white/10 bg-white/[0.04] px-6 py-3 text-[10px] font-bold uppercase tracking-[0.22em] text-white/50 md:grid">
         <span>Product</span>
         <span>Category</span>
         <span>Listed dimensions</span>
@@ -654,23 +780,33 @@ export function ProductSpecTable() {
         <div
           key={product.slug}
           {...reveal(index)}
-          className="group relative grid gap-3 border-b border-border px-4 py-3 transition-colors last:border-b-0 hover:bg-industrial/70 sm:px-6 md:grid-cols-[1.1fr_1fr_2fr_auto] md:items-center md:gap-4"
+          onPointerMove={spotlight}
+          className="spotlight group relative z-10 grid gap-3 border-b border-white/10 px-4 py-3.5 transition-colors duration-300 last:border-b-0 hover:bg-white/[0.04] sm:px-6 md:grid-cols-[1.15fr_1fr_2fr_auto] md:items-center md:gap-4"
         >
-          <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-brand-ember to-brand-red opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          />
+          <div className="flex items-center gap-3.5">
             <img
               src={product.image}
               alt=""
               loading="lazy"
-              className="size-11 shrink-0 rounded-lg object-cover transition-transform duration-500 group-hover:scale-105"
+              className="size-12 shrink-0 rounded-xl object-cover ring-1 ring-white/15 transition-transform duration-500 group-hover:scale-105"
             />
-            <span className="font-display text-base font-bold">{product.heading}</span>
+            <span
+              className="text-base uppercase tracking-tight text-white transition-colors duration-300 group-hover:text-brand-ember"
+              style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
+            >
+              {product.heading}
+            </span>
           </div>
-          <span className="text-xs text-muted-foreground">{product.category}</span>
-          <div className="flex flex-wrap gap-1">
+          <span className="text-xs font-medium text-white/65">{product.category}</span>
+          <div className="flex flex-wrap gap-1.5">
             {product.sizes.map((size) => (
               <span
                 key={size}
-                className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-brand-purple"
+                className="rounded-md border border-white/12 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white/85 backdrop-blur-sm transition-colors group-hover:border-white/20"
               >
                 {size}
               </span>
@@ -680,9 +816,9 @@ export function ProductSpecTable() {
             to="/products/$productSlug"
             params={{ productSlug: product.slug }}
             aria-label={`View ${product.heading}`}
-            className="grid size-9 place-items-center rounded-full border border-border transition-all duration-300 after:absolute after:inset-0 group-hover:border-transparent group-hover:bg-ink group-hover:text-white"
+            className="grid size-9 place-items-center rounded-full border border-white/20 bg-white/[0.05] text-white transition-all duration-300 after:absolute after:inset-0 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red group-hover:shadow-[0_0_18px_rgba(239,68,68,0.5)]"
           >
-            <ArrowUpRight className="size-3.5" />
+            <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         </div>
       ))}
@@ -783,17 +919,29 @@ const GALLERY_MS = 6000;
 export function ImageGallery({ masonry = false }: { masonry?: boolean }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [prevIndex, setPrevIndex] = useState(0);
+  const [wipeTick, setWipeTick] = useState(0);
   const images = galleryImages;
+
+  const selectImage = useCallback(
+    (nextIndex: number) => {
+      if (nextIndex === activeIndex) return;
+      setPrevIndex(activeIndex);
+      setActiveIndex(nextIndex);
+      setWipeTick((t) => t + 1);
+    },
+    [activeIndex],
+  );
 
   useEffect(() => {
     if (masonry || selected !== null) return undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
     const timer = window.setTimeout(
-      () => setActiveIndex((current) => (current + 1) % images.length),
+      () => selectImage((activeIndex + 1) % images.length),
       GALLERY_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [activeIndex, images.length, masonry, selected]);
+  }, [activeIndex, images.length, masonry, selectImage, selected]);
 
   if (masonry) {
     return (
@@ -840,744 +988,848 @@ export function ImageGallery({ masonry = false }: { masonry?: boolean }) {
 
   return (
     <>
-      <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-stretch">
-        <button
-          type="button"
-          data-reveal="clip"
-          aria-label={`Enlarge ${active.label}`}
-          onClick={() => setSelected(activeIndex)}
-          className="group relative block aspect-[16/10] max-h-[360px] w-full overflow-hidden rounded-xl border border-border bg-ink text-left"
+      <div className="grid gap-3.5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-stretch">
+        <div
+          data-reveal="left"
+          className="grain relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-white/10 bg-ink-gradient p-4 text-white shadow-[0_24px_60px_-20px_rgba(15,18,35,0.6)] sm:p-5"
         >
-          {images.map((image, index) => (
-            <span
-              key={image.src}
-              className={`absolute inset-0 overflow-hidden transition-opacity duration-1000 ${
-                index === activeIndex ? "opacity-100" : "opacity-0"
-              }`}
+            <div className="grid-lines pointer-events-none absolute inset-0 opacity-50" />
+            <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand-red to-transparent opacity-80" />
+            <div className="relative">
+              <SectionEyebrow light>Real steel. Real photography.</SectionEyebrow>
+              <h3 className="mt-2 font-display text-lg font-bold leading-snug sm:text-xl">
+                A closer look at our product range.
+              </h3>
+              <p className="mt-1 text-xs leading-5 text-white/60">
+                Actual steel products photographed at the Elegant Metals &amp; Minerals stockyard.
+              </p>
+            </div>
+            <ul className="relative grid gap-1.5">
+              {images.map((image, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <li key={image.src}>
+                    <button
+                      type="button"
+                      aria-label={`Show ${image.label}`}
+                      aria-pressed={isActive}
+                      onMouseEnter={() => selectImage(index)}
+                      onFocus={() => selectImage(index)}
+                      onClick={() => selectImage(index)}
+                      className={`relative flex w-full items-center gap-3 overflow-hidden rounded-lg p-1.5 text-left transition-colors ${isActive ? "bg-white/10" : "hover:bg-white/5"
+                        }`}
+                    >
+                      <img
+                        src={image.src}
+                        alt=""
+                        loading="lazy"
+                        className={`size-10 shrink-0 rounded-md object-cover transition ${isActive ? "" : "opacity-55 grayscale"
+                          }`}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[9px] font-bold tabular-nums text-white/40">
+                          0{index + 1}
+                        </span>
+                        <span
+                          className={`block truncate text-xs font-semibold ${isActive ? "text-white" : "text-white/60"
+                            }`}
+                        >
+                          {image.label}
+                        </span>
+                      </span>
+                      {isActive && (
+                        <span className="absolute inset-x-2 bottom-0 h-0.5 overflow-hidden rounded-full bg-white/10">
+                          <span
+                            key={`${activeIndex}-${selected}`}
+                            className={`block h-full bg-gradient-to-r from-brand-ember to-brand-red ${selected === null ? "progress-fill" : ""
+                              }`}
+                            style={{ "--dur": `${GALLERY_MS}ms` } as CSSProperties}
+                          />
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <Button
+              variant="hero"
+              size="sm"
+              className="relative w-full sm:w-fit"
+              onClick={() => setSelected(activeIndex)}
             >
+              View full size <Expand />
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            data-reveal="clip"
+            aria-label={`Enlarge ${active.label}`}
+            onClick={() => setSelected(activeIndex)}
+            className="group relative block aspect-[16/10] w-full overflow-hidden rounded-2xl border border-ink/10 bg-ink text-left shadow-[0_24px_60px_-20px_rgba(15,18,35,0.45)] lg:aspect-auto lg:h-full"
+          >
+            {/* Previous image base layer */}
+            <span className="absolute inset-0 overflow-hidden">
               <img
-                src={image.src}
-                alt={index === activeIndex ? image.alt : ""}
+                src={(images[prevIndex] ?? active).src}
+                alt=""
                 loading="lazy"
-                className={`size-full object-cover ${index === activeIndex ? "ken-burns" : ""}`}
+                className="size-full object-cover"
               />
             </span>
-          ))}
-          <span className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-80" />
-          <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold text-white">
-            {active.label}
-          </span>
-          <span className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-white text-ink shadow-md transition-transform duration-500 group-hover:scale-105">
-            <Expand className="size-3.5" />
-          </span>
-        </button>
 
-        <div
-          data-reveal="right"
-          className="grain relative flex flex-col justify-between gap-4 overflow-hidden rounded-xl bg-ink-gradient p-4 text-white sm:p-5"
-        >
-          <div className="grid-lines pointer-events-none absolute inset-0 opacity-60" />
-          <div className="relative">
-            <SectionEyebrow light>Real steel. Real photography.</SectionEyebrow>
-            <h3 className="mt-2 font-display text-lg font-bold leading-snug sm:text-xl">
-              A closer look at our product range.
-            </h3>
-            <p className="mt-1 text-xs leading-5 text-white/60">
-              Actual steel products photographed at the Elegant Metals &amp; Minerals stockyard.
-            </p>
-          </div>
-          <ul className="relative grid gap-1.5">
-            {images.map((image, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <li key={image.src}>
-                  <button
-                    type="button"
-                    aria-label={`Show ${image.label}`}
-                    aria-pressed={isActive}
-                    onClick={() => setActiveIndex(index)}
-                    className={`relative flex w-full items-center gap-3 overflow-hidden rounded-lg p-1.5 text-left transition-colors ${
-                      isActive ? "bg-white/10" : "hover:bg-white/5"
-                    }`}
-                  >
-                    <img
-                      src={image.src}
-                      alt=""
-                      loading="lazy"
-                      className={`size-10 shrink-0 rounded-md object-cover transition ${
-                        isActive ? "" : "opacity-55 grayscale"
-                      }`}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[9px] font-bold tabular-nums text-white/40">
-                        0{index + 1}
-                      </span>
-                      <span
-                        className={`block truncate text-xs font-semibold ${isActive ? "text-white" : "text-white/60"}`}
-                      >
-                        {image.label}
-                      </span>
-                    </span>
-                    {isActive && (
-                      <span className="absolute inset-x-2 bottom-0 h-0.5 overflow-hidden rounded-full bg-white/10">
-                        <span
-                          key={`${activeIndex}-${selected}`}
-                          className={`block h-full bg-gradient-to-r from-brand-ember to-brand-red ${
-                            selected === null ? "progress-fill" : ""
-                          }`}
-                          style={{ "--dur": `${GALLERY_MS}ms` } as CSSProperties}
-                        />
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <Button
-            variant="hero"
-            size="sm"
-            className="relative w-full sm:w-fit"
-            onClick={() => setSelected(activeIndex)}
-          >
-            View full size <Expand />
-          </Button>
+            {/* Incoming image with wipe-down reveal */}
+            <span
+              key={`wipe-${activeIndex}-${wipeTick}`}
+              className={`absolute inset-0 overflow-hidden ${wipeTick > 0 ? "wipe-down-reveal" : ""}`}
+            >
+              <img
+                src={active.src}
+                alt={active.alt}
+                loading="lazy"
+                className="ken-burns size-full object-cover"
+              />
+            </span>
+
+            {/* Glowing red sparkle scanner line locked to the wipe-down edge */}
+            {wipeTick > 0 && (
+              <span
+                key={`line-${activeIndex}-${wipeTick}`}
+                aria-hidden="true"
+                className="wipe-down-line pointer-events-none absolute inset-0 z-20"
+              >
+                <span className="absolute inset-x-0 top-0 -translate-y-1/2">
+                  <span className="block h-[2.5px] w-full bg-gradient-to-r from-brand-red via-amber-200 to-brand-red shadow-[0_0_16px_4px_rgba(239,68,68,0.9)]" />
+                  <span className="absolute left-[18%] top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-amber-100 shadow-[0_0_10px_3px_rgba(251,146,60,0.95)]" />
+                  <span className="absolute left-[52%] top-1/2 size-2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_12px_4px_rgba(239,68,68,0.95)]" />
+                  <span className="absolute left-[82%] top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-amber-100 shadow-[0_0_10px_3px_rgba(251,146,60,0.95)]" />
+                </span>
+              </span>
+            )}
+
+            <span className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-80" />
+            <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold text-white">
+              {active.label}
+            </span>
+            <span className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-white text-ink shadow-md transition-transform duration-500 group-hover:scale-105">
+              <Expand className="size-3.5" />
+            </span>
+          </button>
         </div>
-      </div>
       <Lightbox index={selected} onClose={() => setSelected(null)} onChange={setSelected} />
     </>
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Content blocks                                                            */
-/* -------------------------------------------------------------------------- */
+      /* -------------------------------------------------------------------------- */
+      /*  Content blocks                                                            */
+      /* -------------------------------------------------------------------------- */
 
-export function ImageCollage({
-  primary,
-  secondary,
-  badge = company.city,
+      export function ImageCollage({
+        primary,
+        secondary,
+        badge = company.city,
 }: {
-  primary: { src: string; alt: string; label?: string };
-  secondary?: { src: string; alt: string; label?: string };
-  badge?: string;
+        primary: {src: string; alt: string; label?: string };
+      secondary?: {src: string; alt: string; label?: string };
+      badge?: string;
 }) {
   if (secondary) {
     return (
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <figure className="group relative overflow-hidden rounded-xl border border-border bg-industrial shadow-sm">
+      <div className="relative pb-2 lg:pl-2">
+        <div className="pointer-events-none absolute -right-4 -top-4 size-40 rounded-full bg-brand-red/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-2 left-4 size-44 rounded-full bg-brand-purple/15 blur-3xl" />
+
+        <figure className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-ink shadow-[0_24px_60px_-20px_rgba(15,18,35,0.45)] sm:mr-10">
           <img
             src={primary.src}
             alt={primary.alt}
             loading="lazy"
-            className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            className="aspect-[16/10] max-h-[250px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-70" />
-          <span className="glass absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white">
-            <MapPin className="size-3 text-brand-red" />
-            {primary.label ?? badge}
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" />
+          <span className="glass absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white">
+            <span className="size-1.5 rounded-full bg-brand-red" />
+            Stockyard
           </span>
+          <figcaption className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+            <span className="glass inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white">
+              <MapPin className="size-3 text-brand-red" />
+              {primary.label ?? badge}
+            </span>
+          </figcaption>
         </figure>
-        <figure className="group relative overflow-hidden rounded-xl border border-border bg-industrial shadow-sm">
+
+        <figure className="group relative -mt-10 ml-auto w-[62%] overflow-hidden rounded-xl border-4 border-background bg-ink shadow-[0_22px_50px_-16px_rgba(15,18,35,0.5)] sm:-mt-16 sm:w-[52%]">
           <img
             src={secondary.src}
             alt={secondary.alt}
             loading="lazy"
-            className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            className="aspect-[16/10] max-h-[155px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-70" />
-          <span className="glass absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white">
-            {secondary.label ?? "Steel inventory"}
-          </span>
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" />
+          <figcaption className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+            <span className="glass inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-white">
+              <Layers3 className="size-3 text-brand-ember" />
+              {secondary.label ?? "Steel inventory"}
+            </span>
+          </figcaption>
         </figure>
       </div>
-    );
+      );
   }
 
-  return (
-    <figure className="group relative overflow-hidden rounded-xl border border-border bg-industrial shadow-sm">
-      <img
-        src={primary.src}
-        alt={primary.alt}
-        loading="lazy"
-        className="aspect-[16/10] max-h-[320px] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-70" />
-      <span className="glass absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-white">
-        <MapPin className="size-3.5 text-brand-red" />
-        {badge}
-      </span>
-    </figure>
-  );
+      return (
+      <figure className="group relative overflow-hidden rounded-xl border border-border bg-industrial shadow-sm">
+        <img
+          src={primary.src}
+          alt={primary.alt}
+          loading="lazy"
+          className="aspect-[16/10] max-h-[320px] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-70" />
+        <span className="glass absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-white">
+          <MapPin className="size-3.5 text-brand-red" />
+          {badge}
+        </span>
+      </figure>
+      );
 }
 
-export function ApplicationsGrid({ dark = false }: { dark?: boolean }) {
+      export function ApplicationsGrid({dark: _dark = false }: {dark ?: boolean}) {
   return (
-    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-      {applicationAreas.map((area, index) => {
-        const Icon = areaIcons[area.icon] ?? Building2;
-        return (
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        {applicationAreas.map((area, index) => {
+          const Icon = areaIcons[area.icon] ?? Building2;
+          return (
+            <article
+              key={area.title}
+              {...reveal(index, undefined, 80)}
+              onPointerMove={spotlight}
+              className={`${darkSteelCardClass} p-4 sm:p-5`}
+            >
+              <CardFireOverlay />
+              <div className="relative z-10 flex items-start justify-between">
+                <span className="grid size-11 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition-all duration-500 group-hover:scale-105 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <span
+                  className="select-none text-2xl tabular-nums text-white/20 transition-colors duration-500 group-hover:text-brand-ember/60"
+                  style={{ fontFamily: "'Archivo Black', sans-serif" }}
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <h3
+                className="relative z-10 mt-4 text-base uppercase tracking-tight text-white transition-colors duration-300 group-hover:text-brand-ember"
+                style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
+              >
+                {area.title}
+              </h3>
+              <p className="relative z-10 mt-1 text-xs leading-5 text-white/65">
+                {area.text}
+              </p>
+            </article>
+          );
+        })}
+      </div>
+      );
+}
+
+      const principles = [
+      {
+        title: "Product variety",
+      text: "Multiple steel product categories and dimensional options.",
+      icon: Layers3,
+  },
+      {
+        title: "Quality focus",
+      text: "Attention to the product requirements discussed with each customer.",
+      icon: CircleCheck,
+  },
+      {
+        title: "Industrial supply",
+      text: "Product availability intended to serve industrial requirements.",
+      icon: Warehouse,
+  },
+      {
+        title: "Customer commitment",
+      text: "Professional communication and dependable business relationships.",
+      icon: PackageCheck,
+  },
+      ];
+
+      export function BusinessApproach({variant: _variant = "light" }: {variant ?: "light" | "dark"}) {
+  return (
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        {principles.map(({ title, text, icon: Icon }, i) => (
           <article
-            key={area.title}
-            {...reveal(index, undefined, 80)}
+            key={title}
+            {...reveal(i, undefined, 110)}
             onPointerMove={spotlight}
-            className={`spotlight group relative overflow-hidden rounded-2xl border p-4 sm:p-5 transition-all duration-500 hover:-translate-y-1 ${
-              dark
-                ? "spotlight-dark border-white/10 bg-white/[0.03] hover:border-white/25"
-                : "border-border bg-card hover:border-brand-indigo/25 hover:shadow-[0_24px_50px_-30px] hover:shadow-ink/40"
-            }`}
+            className={`${darkSteelCardClass} flex min-h-[195px] flex-col p-4 sm:p-5`}
           >
-            <div className="flex items-start justify-between">
+            <CardFireOverlay />
+            <div className="relative z-10 flex items-center justify-between">
               <span
-                className={`grid size-11 place-items-center rounded-xl transition-all duration-500 group-hover:scale-105 ${
-                  dark
-                    ? "bg-white/10 text-white group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red"
-                    : "bg-accent text-brand-purple group-hover:bg-gradient-to-br group-hover:from-brand-indigo group-hover:to-brand-purple group-hover:text-white"
-                }`}
+                className="select-none text-3xl leading-none tracking-tighter text-white/20 transition-colors duration-500 group-hover:text-brand-ember/60"
+                style={{ fontFamily: "'Archivo Black', sans-serif" }}
               >
-                <Icon className="size-5" aria-hidden="true" />
+                0{i + 1}
               </span>
-              <span
-                className={`font-display text-2xl font-bold tabular-nums ${
-                  dark ? "text-white/15" : "text-foreground/[0.08]"
-                }`}
-              >
-                {String(index + 1).padStart(2, "0")}
+              <span className="grid size-10 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/85 transition-all duration-500 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red group-hover:text-white">
+                <Icon className="size-4" />
               </span>
             </div>
             <h3
-              className={`mt-4 font-display text-base font-bold ${dark ? "text-white" : "text-foreground"}`}
+              className="relative z-10 mt-auto pt-4 text-base uppercase tracking-tight text-white transition-colors duration-300 group-hover:text-brand-ember"
+              style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
             >
-              {area.title}
+              {title}
             </h3>
-            <p
-              className={`mt-1 text-xs leading-5 ${dark ? "text-white/55" : "text-muted-foreground"}`}
-            >
-              {area.text}
+            <p className="relative z-10 mt-1 text-xs leading-5 text-white/65">
+              {text}
             </p>
-            <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-brand-red to-brand-ember transition-all duration-700 group-hover:w-full" />
           </article>
-        );
-      })}
-    </div>
-  );
+        ))}
+      </div>
+      );
 }
 
-const principles = [
-  {
-    title: "Product variety",
-    text: "Multiple steel product categories and dimensional options.",
-    icon: Layers3,
-  },
-  {
-    title: "Quality focus",
-    text: "Attention to the product requirements discussed with each customer.",
-    icon: CircleCheck,
-  },
-  {
-    title: "Industrial supply",
-    text: "Product availability intended to serve industrial requirements.",
-    icon: Warehouse,
-  },
-  {
-    title: "Customer commitment",
-    text: "Professional communication and dependable business relationships.",
-    icon: PackageCheck,
-  },
-];
+      const enquirySteps = [
+      {title: "Choose a product", text: "Billets, blooms or round bars from the listed catalogue." },
+      {title: "Share the dimensions", text: "Pick a listed size or describe the size you require." },
+      {title: "Specify the quantity", text: "Include the quantity and its unit of measurement." },
+      {title: "Connect with our team", text: "Send your enquiry by email or call us directly." },
+      ];
 
-export function BusinessApproach({ variant = "light" }: { variant?: "light" | "dark" }) {
-  const dark = variant === "dark";
-  return (
-    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-      {principles.map(({ title, text, icon: Icon }, i) => (
-        <article
-          key={title}
-          {...reveal(i, undefined, 110)}
-          onPointerMove={spotlight}
-          className={`spotlight group relative flex min-h-[200px] flex-col overflow-hidden rounded-2xl border p-4 sm:p-5 transition-all duration-500 hover:-translate-y-1 ${
-            dark
-              ? "spotlight-dark border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] hover:border-white/25"
-              : "border-border bg-card hover:shadow-[0_24px_50px_-30px] hover:shadow-ink/40"
-          }`}
-        >
-          <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-ember/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-          <div className="flex items-center justify-between">
-            <span
-              className={`font-display text-3xl font-bold leading-none tracking-tighter ${
-                dark ? "text-outline" : "text-foreground/[0.08]"
+      export function ProcessSteps({dark = false}: {dark ?: boolean}) {
+  const [activeStep, setActiveStep] = useState(0);
+
+      return (
+      <div>
+        {/* 3D cylindrical brushed steel rod stepper track above the cards */}
+        <div className="relative mb-5 hidden lg:grid lg:grid-cols-4 lg:gap-3.5" aria-hidden="true">
+          <div
+            className={`absolute left-[12.5%] right-[12.5%] top-1/2 h-[12px] -translate-y-1/2 overflow-hidden rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.3)] ${dark ? "ring-1 ring-white/15" : "ring-1 ring-black/15"
               }`}
-            >
-              0{i + 1}
-            </span>
+            style={{
+              background:
+                "linear-gradient(180deg, #27272a 0%, #71717a 22%, #f4f4f5 46%, #a1a1aa 72%, #18181b 100%)",
+            }}
+          >
             <span
-              className={`grid size-10 place-items-center rounded-full border transition-all duration-500 group-hover:border-transparent group-hover:bg-brand-red group-hover:text-white ${
-                dark ? "border-white/15 text-white/80" : "border-border text-brand-purple"
-              }`}
+              className="relative block h-full rounded-r-sm transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                width: `${(activeStep / (enquirySteps.length - 1)) * 100}%`,
+                background:
+                  "linear-gradient(90deg, #52525b 0%, #a1a1aa 32%, #d97706 70%, #f97316 88%, #fed7aa 100%)",
+                boxShadow: "0 0 18px rgba(249, 115, 22, 0.75)",
+              }}
             >
-              <Icon className="size-4" />
+              {/* 3D cylindrical specular highlight over the heated steel rod */}
+              <span
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(255,255,255,0.65) 45%, rgba(0,0,0,0.6) 100%)",
+                  mixBlendMode: "overlay",
+                }}
+              />
+              {/* Glowing hot rod tip */}
+              <span className="absolute right-0 top-0 h-full w-1.5 bg-gradient-to-b from-orange-400 via-amber-100 to-orange-500 shadow-[0_0_12px_3px_rgba(251,146,60,0.95)]" />
             </span>
           </div>
-          <h3
-            className={`mt-auto pt-4 font-display text-base font-bold ${dark ? "text-white" : "text-foreground"}`}
-          >
-            {title}
-          </h3>
-          <p
-            className={`mt-1 text-xs leading-5 ${dark ? "text-white/55" : "text-muted-foreground"}`}
-          >
-            {text}
-          </p>
-        </article>
-      ))}
-    </div>
-  );
+
+          {enquirySteps.map((step, index) => {
+            const isCurrent = index === activeStep;
+            const isReached = index <= activeStep;
+            return (
+              <div key={step.title} className="relative z-10 flex justify-center">
+                <span
+                  className={`grid size-10 place-items-center rounded-full font-display text-xs font-bold tabular-nums transition-all duration-300 ${isCurrent
+                    ? "scale-110 bg-gradient-to-br from-brand-ember to-brand-red text-white shadow-[0_0_22px_rgba(239,68,68,0.6)] ring-2 ring-white/80"
+                    : isReached
+                      ? "bg-ink text-white ring-2 ring-brand-red/70"
+                      : dark
+                        ? "bg-ink text-white/60 ring-1 ring-white/20"
+                        : "bg-background text-ink/70 ring-1 ring-border shadow-xs"
+                    }`}
+                >
+                  0{index + 1}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        <ol className="relative grid gap-3.5 md:grid-cols-2 lg:grid-cols-4">
+          {enquirySteps.map((step, index) => (
+            <li
+              key={step.title}
+              {...reveal(index, undefined, 140)}
+              onPointerMove={spotlight}
+              onMouseEnter={() => setActiveStep(index)}
+              onFocus={() => setActiveStep(index)}
+              className={`${darkSteelCardClass} flex flex-col p-4 sm:p-5`}
+            >
+              <CardFireOverlay />
+              <div className="relative z-10 flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white/80">
+                  <span className="size-1.5 rounded-full bg-brand-red" />
+                  Step
+                </span>
+                <span
+                  className="select-none text-2xl tabular-nums text-white/20 transition-colors duration-500 group-hover:text-brand-ember/60"
+                  style={{ fontFamily: "'Archivo Black', sans-serif" }}
+                >
+                  0{index + 1}
+                </span>
+              </div>
+              <h3
+                className="relative z-10 mt-4 text-base uppercase tracking-tight text-white transition-colors duration-300 group-hover:text-brand-ember"
+                style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
+              >
+                {step.title}
+              </h3>
+              <p className="relative z-10 mt-1 text-xs leading-5 text-white/65">
+                {step.text}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      );
 }
 
-const enquirySteps = [
-  { title: "Choose a product", text: "Billets, blooms or round bars from the listed catalogue." },
-  { title: "Share the dimensions", text: "Pick a listed size or describe the size you require." },
-  { title: "Specify the quantity", text: "Include the quantity and its unit of measurement." },
-  { title: "Connect with our team", text: "Send your enquiry by email or call us directly." },
-];
-
-export function ProcessSteps({ dark = false }: { dark?: boolean }) {
-  return (
-    <ol className="relative grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-      <span
-        aria-hidden="true"
-        data-reveal="clip"
-        className={`absolute left-6 right-6 top-5 hidden h-px lg:block ${
-          dark
-            ? "bg-gradient-to-r from-white/40 via-brand-ember/70 to-white/10"
-            : "bg-gradient-to-r from-brand-purple/50 via-brand-red/50 to-border"
-        }`}
-      />
-      {enquirySteps.map((step, index) => (
-        <li key={step.title} {...reveal(index, undefined, 140)} className="group relative">
-          <span
-            className={`relative grid size-10 place-items-center rounded-full font-display text-sm font-bold transition-all duration-500 group-hover:scale-105 ${
-              dark
-                ? "bg-ink text-white ring-1 ring-white/20 group-hover:bg-brand-red group-hover:ring-brand-red"
-                : "bg-background text-brand-purple ring-1 ring-border group-hover:bg-brand-purple group-hover:text-white group-hover:ring-brand-purple"
-            }`}
-          >
-            0{index + 1}
-          </span>
-          <h3
-            className={`mt-3 font-display text-base font-bold ${dark ? "text-white" : "text-foreground"}`}
-          >
-            {step.title}
-          </h3>
-          <p
-            className={`mt-1 text-xs leading-5 ${dark ? "text-white/55" : "text-muted-foreground"}`}
-          >
-            {step.text}
-          </p>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-export function CtaSection({
-  title = "Looking for reliable steel product supply?",
-  description = "Connect with our team to discuss your product requirements and available dimensions.",
-  product,
+      export function CtaSection({
+        title = "Looking for reliable steel product supply?",
+        description = "Connect with our team to discuss your product requirements and available dimensions.",
+        product,
 }: {
-  title?: string;
-  description?: string;
-  product?: string;
+        title ?: string;
+      description?: string;
+      product?: string;
 }) {
   return (
-    <section className="grain relative isolate overflow-hidden bg-ink text-white">
-      <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-70" />
-      <div className="orb pointer-events-none absolute -left-24 -top-24 -z-10 size-[360px] rounded-full bg-brand-purple/35 blur-[110px]" />
-      <div
-        className="orb pointer-events-none absolute -bottom-32 right-0 -z-10 size-[320px] rounded-full bg-brand-red/25 blur-[110px]"
-        style={{ animationDelay: "-6s" }}
-      />
-      <div className="shell grid gap-6 py-8 sm:py-10 md:py-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-8">
-        <div>
-          <div data-reveal="">
-            <SectionEyebrow light>Let&apos;s discuss your requirements</SectionEyebrow>
+      <section className="grain relative isolate overflow-hidden bg-ink text-white">
+        <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-70" />
+        <div className="orb pointer-events-none absolute -left-24 -top-24 -z-10 size-[360px] rounded-full bg-brand-purple/35 blur-[110px]" />
+        <div
+          className="orb pointer-events-none absolute -bottom-32 right-0 -z-10 size-[320px] rounded-full bg-brand-red/25 blur-[110px]"
+          style={{ animationDelay: "-6s" }}
+        />
+        <div className="shell grid gap-5 py-5 sm:py-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-8">
+          <div>
+            <div data-reveal="">
+              <SectionEyebrow light>Let&apos;s discuss your requirements</SectionEyebrow>
+            </div>
+            <SectionTitle
+              title={title === "Looking for reliable steel product supply?" ? "Looking for reliable" : title}
+              accent={title === "Looking for reliable steel product supply?" ? "steel product supply?" : undefined}
+              light
+              className="mt-2.5"
+            />
+            <p
+              data-reveal=""
+              style={{ "--d": "160ms" } as CSSProperties}
+              className="mt-2 max-w-xl text-xs sm:text-sm leading-5 sm:leading-6 text-white/65"
+            >
+              {description}
+            </p>
+            <div
+              data-reveal=""
+              style={{ "--d": "240ms" } as CSSProperties}
+              className="mt-4 flex flex-wrap gap-2.5"
+            >
+              <Button asChild variant="corporate">
+                <Link to="/contact" search={product ? { product } : {}}>
+                  Send an enquiry <ArrowUpRight />
+                </Link>
+              </Button>
+              <Button asChild variant="hero">
+                <a href={company.phoneHref}>
+                  <Phone /> Call now
+                </a>
+              </Button>
+            </div>
           </div>
-          <h2
-            data-reveal=""
-            style={{ "--d": "80ms" } as CSSProperties}
-            className="mt-2.5 font-display type-cta font-bold"
-          >
-            <span className="text-metal">{title}</span>
-          </h2>
-          <p
-            data-reveal=""
-            style={{ "--d": "160ms" } as CSSProperties}
-            className="mt-2 max-w-xl text-xs sm:text-sm leading-5 sm:leading-6 text-white/65"
-          >
-            {description}
-          </p>
-          <div
-            data-reveal=""
-            style={{ "--d": "240ms" } as CSSProperties}
-            className="mt-4 flex flex-wrap gap-2.5"
-          >
-            <Button asChild variant="corporate">
-              <Link to="/contact" search={product ? { product } : {}}>
-                Send an enquiry <ArrowUpRight />
-              </Link>
-            </Button>
-            <Button asChild variant="hero">
-              <a href={company.phoneHref}>
-                <Phone /> Call now
-              </a>
-            </Button>
-          </div>
-        </div>
 
-        <div data-reveal="right" className="glass rounded-2xl p-2 sm:p-2.5">
-          <a
-            href={company.phoneHref}
-            className="group flex items-center gap-3 rounded-xl bg-white/[0.04] p-3 sm:p-3.5 transition-colors hover:bg-white/10"
-          >
-            <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-ember to-brand-red">
-              <span className="pulse-ring absolute inset-0 rounded-full bg-brand-red/60" />
-              <Phone className="relative size-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
-                Call our team
+          <div data-reveal="right" className="glass rounded-2xl p-2 sm:p-2.5">
+            <a
+              href={company.phoneHref}
+              className="group flex items-center gap-3 rounded-xl bg-white/[0.04] p-3 sm:p-3.5 transition-colors hover:bg-white/10"
+            >
+              <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-ember to-brand-red">
+                <span className="pulse-ring absolute inset-0 rounded-full bg-brand-red/60" />
+                <Phone className="relative size-4" />
               </span>
-              <span className="mt-0.5 block font-display text-lg font-bold tabular-nums sm:text-xl">
-                {company.phone}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
+                  Call our team
+                </span>
+                <span className="mt-0.5 block font-display text-lg font-bold tabular-nums sm:text-xl">
+                  {company.phone}
+                </span>
               </span>
-            </span>
-            <ArrowUpRight className="size-4 shrink-0 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
-          </a>
-          <a
-            href={`mailto:${company.email}`}
-            className="group mt-1.5 flex items-center gap-3 rounded-xl p-3 sm:p-3.5 transition-colors hover:bg-white/10"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10">
-              <Mail className="size-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
-                Email us
+              <ArrowUpRight className="size-4 shrink-0 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+            </a>
+            <a
+              href={`mailto:${company.email}`}
+              className="group mt-1.5 flex items-center gap-3 rounded-xl p-3 sm:p-3.5 transition-colors hover:bg-white/10"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10">
+                <Mail className="size-4" />
               </span>
-              <span className="mt-0.5 block truncate text-xs sm:text-sm font-semibold">
-                {company.email}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
+                  Email us
+                </span>
+                <span className="mt-0.5 block truncate text-xs sm:text-sm font-semibold">
+                  {company.email}
+                </span>
               </span>
-            </span>
-            <ArrowUpRight className="size-4 shrink-0 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
-          </a>
-          <a
-            href={company.directions}
-            target="_blank"
-            rel="noreferrer"
-            className="group mt-1.5 flex items-center gap-3 rounded-xl p-3 sm:p-3.5 transition-colors hover:bg-white/10"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10">
-              <MapPin className="size-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
-                Visit us
+              <ArrowUpRight className="size-4 shrink-0 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+            </a>
+            <a
+              href={company.directions}
+              target="_blank"
+              rel="noreferrer"
+              className="group mt-1.5 flex items-center gap-3 rounded-xl p-3 sm:p-3.5 transition-colors hover:bg-white/10"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10">
+                <MapPin className="size-4" />
               </span>
-              <span className="mt-0.5 block text-xs font-semibold leading-5">
-                {company.shortAddress}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
+                  Visit us
+                </span>
+                <span className="mt-0.5 block text-xs font-semibold leading-5">
+                  {company.shortAddress}
+                </span>
               </span>
-            </span>
-            <ArrowUpRight className="size-4 shrink-0 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
-          </a>
+              <ArrowUpRight className="size-4 shrink-0 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+            </a>
+          </div>
         </div>
-      </div>
-    </section>
-  );
+      </section>
+      );
 }
 
-export function CompanyContactStrip() {
+      export function CompanyContactStrip({vertical = false}: {vertical ?: boolean}) {
   const cards = [
-    {
-      label: "Visit us",
+      {
+        label: "Visit us",
       value: company.address,
       href: company.directions,
       icon: MapPin,
       external: true,
       action: "Get directions",
     },
-    {
-      label: "Email",
+      {
+        label: "Email",
       value: company.email,
       href: `mailto:${company.email}`,
       icon: Mail,
       external: false,
       action: "Write to us",
     },
-    {
-      label: "Phone",
+      {
+        label: "Phone",
       value: company.phone,
       href: company.phoneHref,
       icon: Phone,
       external: false,
       action: "Call now",
     },
-  ];
-  return (
-    <div className="grid gap-3 md:grid-cols-3">
-      {cards.map(({ label, value, href, icon: Icon, external, action }, index) => (
-        <a
-          key={label}
-          href={href}
-          target={external ? "_blank" : undefined}
-          rel={external ? "noreferrer" : undefined}
-          {...reveal(index, undefined, 100)}
-          onPointerMove={spotlight}
-          className="spotlight group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-[0_20px_40px_-30px] shadow-ink/40 transition-all duration-500 hover:-translate-y-1 hover:border-brand-indigo/25"
-        >
-          <div className="flex items-center justify-between">
-            <span className="grid size-10 place-items-center rounded-xl bg-accent text-brand-purple transition-all duration-500 group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red group-hover:text-white">
-              <Icon className="size-4" />
-            </span>
-            <ArrowUpRight className="size-4 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-red" />
-          </div>
-          <span className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            {label}
-          </span>
-          <span className="mt-1 break-words font-display text-sm font-bold leading-5 sm:text-base">
-            {value}
-          </span>
-          <span className="mt-2 text-xs font-semibold text-brand-red">{action}</span>
-        </a>
-      ))}
-    </div>
-  );
+      ];
+      return (
+      <div className={vertical ? "grid gap-3" : "grid gap-3.5 md:grid-cols-3"}>
+        {cards.map(({ label, value, href, icon: Icon, external, action }, index) => (
+          <a
+            key={label}
+            href={href}
+            target={external ? "_blank" : undefined}
+            rel={external ? "noreferrer" : undefined}
+            {...reveal(index, undefined, 100)}
+            onPointerMove={spotlight}
+            className={`${darkSteelCardClass} flex min-w-0 ${vertical ? "items-start gap-3.5 p-3.5 sm:p-4" : "flex-col p-4 sm:p-5"
+              }`}
+          >
+            <CardFireOverlay />
+            {vertical ? (
+              <>
+                <span className="relative z-10 grid size-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition-all duration-500 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red">
+                  <Icon className="size-4" />
+                </span>
+                <span className="relative z-10 min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand-red">
+                      {label}
+                    </span>
+                    <ArrowUpRight className="size-3.5 shrink-0 text-white/50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-ember" />
+                  </span>
+                  <span className="mt-1 block break-words font-display text-sm font-bold leading-5 text-white">
+                    {value}
+                  </span>
+                  <span className="mt-1.5 inline-block text-[11px] font-bold uppercase tracking-[0.12em] text-white/65 transition-colors group-hover:text-white">
+                    {action}
+                  </span>
+                </span>
+              </>
+            ) : (
+              <>
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="grid size-10 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition-all duration-500 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red">
+                    <Icon className="size-4" />
+                  </span>
+                  <ArrowUpRight className="size-4 text-white/50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-ember" />
+                </div>
+                <span className="relative z-10 mt-4 text-[10px] font-bold uppercase tracking-[0.22em] text-brand-red">
+                  {label}
+                </span>
+                <span className="relative z-10 mt-1 break-words font-display text-sm font-bold leading-5 text-white sm:text-base">
+                  {value}
+                </span>
+                <span className="relative z-10 mt-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white/70 transition-colors group-hover:text-white">
+                  {action}
+                </span>
+              </>
+            )}
+          </a>
+        ))}
+      </div>
+      );
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Contact form                                                              */
-/* -------------------------------------------------------------------------- */
+      /* -------------------------------------------------------------------------- */
+      /*  Contact form                                                              */
+      /* -------------------------------------------------------------------------- */
 
-const fieldClass =
-  "peer w-full min-w-0 rounded-xl border border-input bg-background px-3.5 pb-1.5 pt-5 text-sm text-foreground outline-none transition-all duration-300 placeholder:text-transparent hover:border-foreground/30 focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/15";
-const labelClass =
-  "pointer-events-none absolute left-3.5 top-1.5 text-[10px] font-semibold text-muted-foreground transition-all duration-300 peer-focus:top-1.5 peer-focus:text-[10px] peer-focus:text-brand-purple peer-[:placeholder-shown:not(:focus)]:top-[14px] peer-[:placeholder-shown:not(:focus)]:text-xs peer-[:placeholder-shown:not(:focus)]:font-medium";
+      const fieldClass =
+      "peer w-full min-w-0 rounded-xl border border-white/15 bg-white/[0.05] px-3.5 pb-1.5 pt-5 text-base text-white outline-none transition-all duration-300 placeholder:text-transparent hover:border-white/30 focus:border-brand-ember focus:bg-white/[0.08] focus:ring-2 focus:ring-brand-ember/20";
+      const labelClass =
+      "pointer-events-none absolute left-3.5 top-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/50 transition-all duration-300 peer-focus:top-1.5 peer-focus:text-[10px] peer-focus:text-brand-ember peer-[:placeholder-shown:not(:focus)]:top-[14px] peer-[:placeholder-shown:not(:focus)]:text-xs peer-[:placeholder-shown:not(:focus)]:font-medium peer-[:placeholder-shown:not(:focus)]:normal-case peer-[:placeholder-shown:not(:focus)]:tracking-normal";
 
-function Field({
-  id,
-  label,
-  required,
-  className = "",
+      function Field({
+        id,
+        label,
+        required,
+        className = "",
   ...props
 }: {
-  id: string;
-  label: string;
-  required?: boolean;
-  className?: string;
+        id: string;
+      label: string;
+      required?: boolean;
+      className?: string;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "id" | "className" | "required">) {
   return (
-    <div className={`relative ${className}`}>
-      <input
-        id={id}
-        required={required}
-        placeholder=" "
-        className={`${fieldClass} h-12`}
-        {...props}
-      />
-      <label htmlFor={id} className={labelClass}>
-        {label}
-        {required && <span className="text-brand-red"> *</span>}
-      </label>
-    </div>
-  );
+      <div className={`relative ${className}`}>
+        <input
+          id={id}
+          required={required}
+          placeholder=" "
+          className={`${fieldClass} h-12`}
+          {...props}
+        />
+        <label htmlFor={id} className={labelClass}>
+          {label}
+          {required && <span className="text-brand-red"> *</span>}
+        </label>
+      </div>
+      );
 }
 
-export function ContactForm({ defaultProduct = "" }: { defaultProduct?: string }) {
+      export function ContactForm({defaultProduct = ""}: {defaultProduct ?: string}) {
   const [name, setName] = useState("");
-  const [companyName, setCompanyName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [product, setProduct] = useState(
-    enquiryProducts.includes(defaultProduct) ? defaultProduct : "",
-  );
-  const [size, setSize] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [message, setMessage] = useState("");
-  const [prepared, setPrepared] = useState(false);
+      const [companyName, setCompanyName] = useState("");
+      const [email, setEmail] = useState("");
+      const [phone, setPhone] = useState("");
+      const [product, setProduct] = useState(
+      enquiryProducts.includes(defaultProduct) ? defaultProduct : "",
+      );
+      const [size, setSize] = useState("");
+      const [quantity, setQuantity] = useState("");
+      const [message, setMessage] = useState("");
+      const [prepared, setPrepared] = useState(false);
 
   const selectedProduct = products.find((item) => item.title === product);
 
-  function submitEnquiry(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const subject = `Steel product enquiry from ${name.trim()}`;
-    const body = [
-      `Full name: ${name.trim()}`,
-      `Company name: ${companyName.trim()}`,
-      `Email: ${email.trim()}`,
-      `Phone: ${phone.trim()}`,
-      `Product interested in: ${product}`,
-      `Required product size: ${size.trim()}`,
-      `Quantity requirement: ${quantity.trim()}`,
-      "",
-      "Message:",
-      message.trim(),
-    ].join("\n");
-    setPrepared(true);
-    window.location.href = `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      function submitEnquiry(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const subject = `Steel product enquiry from ${name.trim()}`;
+        const body = [
+        `Full name: ${name.trim()}`,
+        `Company name: ${companyName.trim()}`,
+        `Email: ${email.trim()}`,
+        `Phone: ${phone.trim()}`,
+        `Product interested in: ${product}`,
+        `Required product size: ${size.trim()}`,
+        `Quantity requirement: ${quantity.trim()}`,
+        "",
+        "Message:",
+        message.trim(),
+        ].join("\n");
+        setPrepared(true);
+        window.location.href = `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
-  return (
-    <form onSubmit={submitEnquiry} className="grid gap-4 sm:grid-cols-2">
-      <Field
-        id="enquiry-name"
-        name="name"
-        label="Full name"
-        autoComplete="name"
-        required
-        maxLength={100}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <Field
-        id="enquiry-company"
-        name="companyName"
-        label="Company name"
-        autoComplete="organization"
-        required
-        maxLength={120}
-        value={companyName}
-        onChange={(e) => setCompanyName(e.target.value)}
-      />
-      <Field
-        id="enquiry-email"
-        name="email"
-        type="email"
-        label="Email address"
-        autoComplete="email"
-        required
-        maxLength={254}
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <Field
-        id="enquiry-phone"
-        name="phone"
-        type="tel"
-        label="Phone number"
-        autoComplete="tel"
-        maxLength={30}
-        value={phone}
-        onChange={(e) => setPhone(e.target.value)}
-      />
+        return (
+        <form onSubmit={submitEnquiry} className="grid gap-4 sm:grid-cols-2">
+          <Field
+            id="enquiry-name"
+            name="name"
+            label="Full name"
+            autoComplete="name"
+            required
+            maxLength={100}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <Field
+            id="enquiry-company"
+            name="companyName"
+            label="Company name"
+            autoComplete="organization"
+            required
+            maxLength={120}
+            value={companyName}
+            onChange={(e) => setCompanyName(e.target.value)}
+          />
+          <Field
+            id="enquiry-email"
+            name="email"
+            type="email"
+            label="Email address"
+            autoComplete="email"
+            required
+            maxLength={254}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <Field
+            id="enquiry-phone"
+            name="phone"
+            type="tel"
+            label="Phone number"
+            autoComplete="tel"
+            maxLength={30}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
 
-      <fieldset className="sm:col-span-2">
-        <legend className="mb-3 text-[11px] font-semibold text-muted-foreground">
-          Product interested in <span className="text-brand-red">*</span>
-        </legend>
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
-          {enquiryProducts.map((option) => {
-            const match = products.find((item) => item.title === option);
-            const checked = product === option;
-            return (
-              <label
-                key={option}
-                className={`group relative flex cursor-pointer items-center gap-3 rounded-2xl border p-2 pr-3 transition-all duration-300 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-indigo/20 ${
-                  checked
-                    ? "border-brand-purple bg-accent shadow-[0_12px_30px_-18px] shadow-brand-purple/60"
-                    : "border-input bg-background hover:border-foreground/30"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="product"
-                  value={option}
-                  required
-                  checked={checked}
-                  onChange={() => setProduct(option)}
-                  className="sr-only"
-                />
-                {match ? (
-                  <img
-                    src={match.image}
-                    alt=""
-                    loading="lazy"
-                    className="size-10 shrink-0 rounded-xl object-cover"
-                  />
-                ) : (
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-industrial text-muted-foreground">
-                    <Boxes className="size-4" />
-                  </span>
-                )}
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{option}</span>
-                <span
-                  className={`grid size-5 shrink-0 place-items-center rounded-full border transition-all ${
-                    checked ? "border-brand-purple bg-brand-purple text-white" : "border-input"
-                  }`}
-                >
-                  {checked && <Check className="size-3" />}
+          <fieldset className="sm:col-span-2">
+            <legend className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">
+              Product interested in <span className="text-brand-red">*</span>
+            </legend>
+            <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+              {enquiryProducts.map((option) => {
+                const match = products.find((item) => item.title === option);
+                const checked = product === option;
+                return (
+                  <label
+                    key={option}
+                    className={`group relative flex cursor-pointer items-center gap-3 rounded-2xl border p-2 pr-3 transition-all duration-300 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-ember/25 ${checked
+                      ? "border-brand-red bg-brand-red/15 shadow-[0_12px_30px_-14px_rgba(239,68,68,0.6)]"
+                      : "border-white/15 bg-white/[0.04] hover:border-white/30 hover:bg-white/[0.08]"
+                      }`}
+                  >
+                    <input
+                      type="radio"
+                      name="product"
+                      value={option}
+                      required
+                      checked={checked}
+                      onChange={() => setProduct(option)}
+                      className="sr-only"
+                    />
+                    {match ? (
+                      <img
+                        src={match.image}
+                        alt=""
+                        loading="lazy"
+                        className="size-10 shrink-0 rounded-xl object-cover ring-1 ring-white/15"
+                      />
+                    ) : (
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-white/70">
+                        <Boxes className="size-4" />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">
+                      {option}
+                    </span>
+                    <span
+                      className={`grid size-5 shrink-0 place-items-center rounded-full border transition-all ${checked
+                        ? "border-brand-red bg-brand-red text-white"
+                        : "border-white/25"
+                        }`}
+                    >
+                      {checked && <Check className="size-3" />}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            {selectedProduct && (
+              <p className="mt-3 text-xs text-white/60 animate-in fade-in">
+                Listed sizes for {selectedProduct.title.toLowerCase()}:{" "}
+                <span className="font-semibold text-white">
+                  {selectedProduct.sizes.join(" · ")}
                 </span>
-              </label>
-            );
-          })}
-        </div>
-        {selectedProduct && (
-          <p className="mt-3 text-xs text-muted-foreground animate-in fade-in">
-            Listed sizes for {selectedProduct.title.toLowerCase()}:{" "}
-            <span className="font-semibold text-foreground">
-              {selectedProduct.sizes.join(" · ")}
-            </span>
-          </p>
-        )}
-      </fieldset>
+              </p>
+            )}
+          </fieldset>
 
-      <Field
-        id="enquiry-size"
-        name="size"
-        label="Required product size"
-        required
-        maxLength={100}
-        value={size}
-        onChange={(e) => setSize(e.target.value)}
-      />
-      <Field
-        id="enquiry-quantity"
-        name="quantity"
-        label="Quantity (with unit)"
-        required
-        maxLength={100}
-        value={quantity}
-        onChange={(e) => setQuantity(e.target.value)}
-      />
-      <div className="relative sm:col-span-2">
-        <textarea
-          id="enquiry-message"
-          name="message"
-          rows={3}
-          required
-          maxLength={2000}
-          placeholder=" "
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          className={`${fieldClass} resize-y pt-6`}
-        />
-        <label htmlFor="enquiry-message" className={labelClass}>
-          Tell us about your requirements<span className="text-brand-red"> *</span>
-        </label>
-      </div>
+          <Field
+            id="enquiry-size"
+            name="size"
+            label="Required product size"
+            required
+            maxLength={100}
+            value={size}
+            onChange={(e) => setSize(e.target.value)}
+          />
+          <Field
+            id="enquiry-quantity"
+            name="quantity"
+            label="Quantity (with unit)"
+            required
+            maxLength={100}
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+          />
+          <div className="relative sm:col-span-2">
+            <textarea
+              id="enquiry-message"
+              name="message"
+              rows={3}
+              required
+              maxLength={2000}
+              placeholder=" "
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className={`${fieldClass} resize-y pt-6`}
+            />
+            <label htmlFor="enquiry-message" className={labelClass}>
+              Tell us about your requirements<span className="text-brand-red"> *</span>
+            </label>
+          </div>
 
-      <div className="flex flex-col gap-4 pt-2 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs leading-5 text-muted-foreground" aria-live="polite">
-          {prepared ? (
-            <span className="font-semibold text-brand-purple">
-              Your email app should now open with the enquiry ready to send.
-            </span>
-          ) : (
-            "Your enquiry is composed in your email app — nothing is stored on this website."
-          )}
-        </p>
-        <Button type="submit" variant="corporate" size="lg" className="w-full sm:w-auto">
-          Prepare email enquiry <Send />
-        </Button>
-      </div>
-    </form>
-  );
+          <div className="flex flex-col gap-4 pt-2 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs leading-5 text-white/55" aria-live="polite">
+              {prepared ? (
+                <span className="font-semibold text-brand-ember">
+                  Your email app should now open with the enquiry ready to send.
+                </span>
+              ) : (
+                "Your enquiry is composed in your email app — nothing is stored on this website."
+              )}
+            </p>
+            <Button type="submit" variant="corporate" size="lg" className="w-full sm:w-auto">
+              Prepare email enquiry <Send />
+            </Button>
+          </div>
+        </form>
+        );
 }

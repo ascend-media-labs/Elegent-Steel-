@@ -4,12 +4,12 @@ import { ArrowRight, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteLayout } from "@/components/SiteHeader";
 import {
-  CtaSection,
   ImageGallery,
   PageHero,
   ProductGrid,
   SectionEyebrow,
   SectionHeading,
+  SectionTitle,
 } from "@/components/SiteParts";
 import { reveal } from "@/components/motion";
 import { imageSet } from "@/data/products";
@@ -47,6 +47,8 @@ function InfrastructurePage() {
         description="Explore photographs of steel products in our stockyard. The gallery shows actual products — not factory or machinery claims."
         image={imageSet.blooms.src}
         breadcrumb={[{ label: "Infrastructure" }]}
+        heroTop="STEEL"
+        heroBottom="STOCKYARD"
         meta={[
           { label: "Location", value: "Visakhapatnam" },
           { label: "Photographs", value: "Actual stock" },
@@ -75,24 +77,22 @@ function InfrastructurePage() {
         <ImageGallery masonry />
       </section>
 
-      <section className="grain relative isolate overflow-hidden bg-ink-gradient text-white">
-        <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-60" />
-        <div className="shell section-y grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-10">
+      <section className="relative overflow-hidden bg-background">
+        <div className="grid-lines-dark pointer-events-none absolute inset-0 opacity-70" />
+        <div className="shell section-y relative grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-10">
           <div>
             <div data-reveal="">
-              <SectionEyebrow light>Product handling &amp; presentation</SectionEyebrow>
+              <SectionEyebrow>Product handling &amp; presentation</SectionEyebrow>
             </div>
-            <h2
-              data-reveal=""
-              style={{ "--d": "80ms" } as CSSProperties}
-              className="mt-2 font-display type-h2 font-bold"
-            >
-              Steel products, <span className="text-ember-gradient">presented as they are.</span>
-            </h2>
+            <SectionTitle
+              title="Steel products,"
+              accent="presented as they are."
+              className="mt-2"
+            />
             <p
               data-reveal=""
               style={{ "--d": "160ms" } as CSSProperties}
-              className="mt-2.5 text-xs sm:text-sm leading-5 sm:leading-6 text-white/65"
+              className="mt-2.5 text-xs sm:text-sm leading-5 sm:leading-6 text-muted-foreground"
             >
               The photographs show steel products arranged in an outdoor stockyard setting. Get in
               touch to ask about specific products and dimensions.
@@ -110,7 +110,7 @@ function InfrastructurePage() {
               <article
                 key={item.label}
                 {...reveal(index, "scale", 110)}
-                className="group relative min-w-0 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]"
+                className="group relative min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-sm"
               >
                 <img
                   src={item.photo.src}
@@ -136,11 +136,6 @@ function InfrastructurePage() {
         />
         <ProductGrid />
       </section>
-
-      <CtaSection
-        title="Need more information about a steel product?"
-        description="Share your requirements, product size and quantity with our team."
-      />
     </SiteLayout>
   );
 }

@@ -3,7 +3,6 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteLayout } from "@/components/SiteHeader";
 import {
-  CtaSection,
   PageHero,
   ProductGrid,
   ProductSpecTable,
@@ -51,6 +50,8 @@ function ProductsPage() {
         description="Explore our billets, blooms and round bars, and the dimensions provided for each category."
         image={imageSet.blooms.src}
         breadcrumb={[{ label: "Products" }]}
+        heroTop="OUR"
+        heroBottom="PRODUCTS"
         meta={[
           { label: "Categories", value: `${products.length} products` },
           { label: "Round bars", value: "20 – 380 mm" },
@@ -94,11 +95,6 @@ function ProductsPage() {
           <ProductSpecTable />
         </div>
       </section>
-
-      <CtaSection
-        title="Need dimensions or supply information?"
-        description="Get in touch with the product and size you're interested in."
-      />
     </SiteLayout>
   );
 }

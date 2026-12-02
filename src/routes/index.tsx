@@ -6,7 +6,6 @@ import { SiteLayout } from "@/components/SiteHeader";
 import {
   ApplicationsGrid,
   BusinessApproach,
-  CtaSection,
   HomeHero,
   ImageCollage,
   ImageGallery,
@@ -14,6 +13,7 @@ import {
   ProductGrid,
   SectionEyebrow,
   SectionHeading,
+  SectionTitle,
   StatsBand,
   TickerBand,
 } from "@/components/SiteParts";
@@ -38,32 +38,39 @@ function HomePage() {
       <TickerBand />
 
       {/* About intro */}
-      <section className="relative overflow-hidden">
-        <div className="grid-lines-dark pointer-events-none absolute inset-0" />
-        <div className="shell section-y relative">
+      <section className="relative overflow-hidden bg-gradient-to-b from-background via-industrial/60 to-background">
+        <div className="grid-lines-dark pointer-events-none absolute inset-0 opacity-70" />
+        <div className="pointer-events-none absolute -left-32 top-16 size-80 rounded-full bg-brand-purple/[0.06] blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 bottom-24 size-80 rounded-full bg-brand-red/[0.06] blur-3xl" />
+
+        <div className="shell relative py-3 sm:py-4">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-10">
             <div>
-              <div data-reveal="">
-                <SectionEyebrow>About Elegant</SectionEyebrow>
-              </div>
-              <h2
+              <div
                 data-reveal=""
-                style={{ "--d": "80ms" } as CSSProperties}
-                className="mt-2 font-display type-h2 font-bold"
+                className="inline-flex items-center gap-2.5 rounded-full border border-border bg-card/80 px-3 py-1 shadow-xs backdrop-blur-sm"
               >
-                Building strength through{" "}
-                <span className="text-brand-gradient">quality steel.</span>
-              </h2>
+                <SectionEyebrow>About Elegant</SectionEyebrow>
+                <span aria-hidden="true" className="h-3 w-px bg-border" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  {company.city}
+                </span>
+              </div>
+              <SectionTitle
+                title="Building strength through"
+                accent="quality steel."
+                className="mt-2.5"
+              />
               <p
                 data-reveal=""
                 style={{ "--d": "160ms" } as CSSProperties}
-                className="mt-2.5 text-xs sm:text-sm leading-5 sm:leading-6 text-muted-foreground"
+                className="mt-2.5 border-l-2 border-brand-red pl-3.5 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6"
               >
                 {company.name} focuses on supplying steel products to support diverse industrial and
                 infrastructure requirements. Our range includes billets, blooms and round bars in a
                 variety of dimensions.
               </p>
-              <ul className="mt-3.5 grid gap-2">
+              <ul className="mt-4 grid gap-2">
                 {[
                   "Clear communication from enquiry to supply",
                   "Help identifying the dimensions suited to your requirement",
@@ -73,10 +80,12 @@ function HomePage() {
                     key={item}
                     data-reveal="left"
                     style={{ "--d": `${200 + index * 90}ms` } as CSSProperties}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm font-medium"
+                    className="group flex items-center gap-3 rounded-xl border border-border/80 bg-card/90 px-3 py-2 shadow-xs transition-[border-color,box-shadow] duration-300 hover:border-brand-red/30 hover:shadow-md"
                   >
-                    <CircleCheck className="mt-0.5 size-4 shrink-0 text-brand-red" />
-                    {item}
+                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-brand-red/10 text-brand-red transition-colors duration-300 group-hover:bg-brand-red group-hover:text-white">
+                      <CircleCheck className="size-3.5" />
+                    </span>
+                    <span className="text-xs font-semibold text-foreground sm:text-[13px]">{item}</span>
                   </li>
                 ))}
               </ul>
@@ -99,7 +108,7 @@ function HomePage() {
             </div>
             <ImageCollage primary={imageSet.billets} secondary={imageSet.bundledBars} />
           </div>
-          <div className="mt-6 sm:mt-8">
+          <div className="mt-4">
             <StatsBand />
           </div>
         </div>
@@ -107,7 +116,7 @@ function HomePage() {
 
       {/* Products */}
       <section className="bg-industrial">
-        <div className="shell section-y">
+        <div className="shell py-3 sm:py-4">
           <SectionHeading
             label="Our product range"
             title="Steel products."
@@ -126,17 +135,17 @@ function HomePage() {
       </section>
 
       {/* Why Elegant */}
-      <section className="grain relative isolate overflow-hidden bg-ink-gradient text-white">
-        <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-60" />
-        <div className="shell section-y">
+      <section className="relative overflow-hidden bg-background">
+        <div className="grid-lines-dark pointer-events-none absolute inset-0 opacity-70" />
+        <div className="shell section-y relative">
           <SectionHeading
-            light
             label="A considered approach"
             title="Your reliable partner in"
             accent="steel products."
             description="Product choice, clear specifications and a responsive point of contact — focused on what matters to your requirements."
+            singleLineDescription
           />
-          <BusinessApproach variant="dark" />
+          <BusinessApproach />
         </div>
       </section>
 
@@ -171,6 +180,7 @@ function HomePage() {
           title="From requirement to conversation"
           accent="in four steps."
           description="We focus on product dimensions, careful handling and clear communication — without unsupported credentials or claims."
+          singleLineDescription
           action={
             <Button asChild variant="outline">
               <Link to="/quality">
@@ -181,8 +191,6 @@ function HomePage() {
         />
         <ProcessSteps />
       </section>
-
-      <CtaSection />
     </SiteLayout>
   );
 }
