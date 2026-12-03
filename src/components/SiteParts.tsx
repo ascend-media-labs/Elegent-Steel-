@@ -632,25 +632,13 @@ export const darkSteelCardClass =
 export function ProductCard({
   product,
   index = 0,
-  hoverState = "idle",
 }: {
   product: Product;
   index?: number;
   hoverState?: "idle" | "active" | "recessed";
 }) {
-  const stateClass =
-    hoverState === "active"
-      ? "z-20 scale-[1.04] border-brand-red/70 opacity-100 shadow-[0_24px_65px_-10px_rgba(255,90,20,0.55),0_0_30px_rgba(220,38,38,0.35)]"
-      : hoverState === "recessed"
-        ? "z-0 scale-[0.94] opacity-75"
-        : "z-10 scale-100 opacity-100";
-
   return (
-    <article
-      {...reveal(index, undefined, 120)}
-      onPointerMove={spotlight}
-      className={`${darkSteelCardClass} flex w-full min-w-0 flex-col transition-[transform,opacity,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${stateClass}`}
-    >
+    <TiltSteelCard index={index} step={120} className="flex w-full min-w-0 flex-col">
       <CardFireOverlay />
 
       <div className="relative aspect-[16/9] w-full overflow-hidden">
@@ -710,141 +698,16 @@ export function ProductCard({
           </span>
         </div>
       </div>
-    </article>
+    </TiltSteelCard>
   );
 }
 
 export function ProductGrid() {
-  const [activeIndex, setActiveIndex] = useState(1);
-  const swipeStartX = useRef<number | null>(null);
-  const lockUntilRef = useRef(0);
-  const lastMouseMoveRef = useRef(0);
-  const total = products.length;
-
-  const focusIndex = (nextIndex: number) => {
-    if (nextIndex === activeIndex) return;
-    lockUntilRef.current = performance.now() + 620;
-    setActiveIndex(nextIndex);
-  };
-
-  const step = (dir: -1 | 1) => {
-    focusIndex((activeIndex + dir + total) % total);
-  };
-
-  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
-    swipeStartX.current = event.touches[0]?.clientX ?? null;
-  };
-
-  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
-    if (swipeStartX.current === null) return;
-    const endX = event.changedTouches[0]?.clientX;
-    if (endX !== undefined) {
-      const delta = endX - swipeStartX.current;
-      if (Math.abs(delta) > 40) {
-        step(delta < 0 ? 1 : -1);
-      }
-    }
-    swipeStartX.current = null;
-  };
-
   return (
-    <div
-      className="relative mx-auto w-full select-none"
-      onMouseMove={() => {
-        lastMouseMoveRef.current = performance.now();
-      }}
-    >
-      <div
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        className="relative flex min-h-[490px] w-full items-center justify-center overflow-x-clip py-6 [--pg-shift:44%] sm:min-h-[520px] sm:[--pg-shift:64%] md:[--pg-shift:74%] lg:min-h-[540px] lg:[--pg-shift:81%]"
-        style={{ perspective: "1400px" }}
-      >
-        {products.map((product, index) => {
-          let diff = index - activeIndex;
-          if (diff > Math.floor(total / 2)) diff -= total;
-          if (diff < -Math.floor(total / 2)) diff += total;
-
-          const isCenter = diff === 0;
-          const transform = isCenter
-            ? "translate3d(-50%, 0, 48px) rotateY(0deg) scale(1)"
-            : diff < 0
-              ? "translate3d(calc(-50% - var(--pg-shift)), 0, -50px) rotateY(18deg) scale(0.88)"
-              : "translate3d(calc(-50% + var(--pg-shift)), 0, -50px) rotateY(-18deg) scale(0.88)";
-
-          return (
-            <div
-              key={product.slug}
-              onMouseEnter={() => {
-                if (isCenter) return;
-                const now = performance.now();
-                if (now < lockUntilRef.current) return;
-                if (now - lastMouseMoveRef.current > 140) return;
-                focusIndex(index);
-              }}
-              onFocus={() => focusIndex(index)}
-              onClickCapture={(event) => {
-                if (!isCenter) {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  focusIndex(index);
-                }
-              }}
-              className={`absolute left-1/2 flex w-[76%] cursor-pointer will-change-transform sm:w-[54%] md:w-[42%] lg:w-[38.5%] ${
-                isCenter ? "z-30" : "z-20"
-              }`}
-              style={{
-                transformOrigin: "center center",
-                transform,
-                opacity: isCenter ? 1 : 0.76,
-                transition: "transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 480ms ease",
-              }}
-            >
-              <ProductCard
-                product={product}
-                index={index}
-                hoverState={isCenter ? "active" : "idle"}
-              />
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="mt-1 flex items-center justify-center gap-3">
-        <button
-          type="button"
-          aria-label="Previous product"
-          onClick={() => step(-1)}
-          className="grid size-8 place-items-center rounded-full border border-ink/15 bg-white text-ink shadow-sm transition-all duration-200 hover:border-brand-red hover:text-brand-red"
-        >
-          <ArrowLeft className="size-3.5" />
-        </button>
-        <div className="flex items-center gap-1.5">
-          {products.map((product, index) => {
-            const active = index === activeIndex;
-            return (
-              <button
-                key={product.slug}
-                type="button"
-                aria-label={`Focus ${product.heading}`}
-                aria-pressed={active}
-                onClick={() => setActiveIndex(index)}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  active ? "w-6 bg-brand-red" : "w-2 bg-ink/20 hover:bg-ink/40"
-                }`}
-              />
-            );
-          })}
-        </div>
-        <button
-          type="button"
-          aria-label="Next product"
-          onClick={() => step(1)}
-          className="grid size-8 place-items-center rounded-full border border-ink/15 bg-white text-ink shadow-sm transition-all duration-200 hover:border-brand-red hover:text-brand-red"
-        >
-          <ArrowRight className="size-3.5" />
-        </button>
-      </div>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {products.map((product, index) => (
+        <ProductCard key={product.slug} product={product} index={index} />
+      ))}
     </div>
   );
 }
