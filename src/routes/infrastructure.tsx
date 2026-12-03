@@ -110,7 +110,7 @@ function InfrastructurePage() {
               <article
                 key={item.label}
                 {...reveal(index, "scale", 110)}
-                className="group relative min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-sm"
+                className="group relative min-w-0 overflow-hidden rounded-none border border-border bg-card shadow-sm"
               >
                 <img
                   src={item.photo.src}
