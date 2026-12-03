@@ -20,43 +20,37 @@ function isActivePath(pathname: string, to: string) {
 
 export function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
   const isDarkText = tone === "dark";
+  const textFillClass = isDarkText
+    ? "text-ink"
+    : "bg-gradient-to-b from-white via-zinc-100 to-zinc-300 bg-clip-text text-transparent";
+
   return (
-    <span className="group/logo inline-flex items-center gap-1.5 select-none">
-      <svg
-        viewBox="0 0 22 28"
-        aria-hidden="true"
-        className="h-7 w-5 shrink-0 transition-transform duration-300 group-hover/logo:scale-105"
+    <span className="group/logo inline-flex flex-col select-none leading-none transition-transform duration-300 group-hover/logo:scale-[1.02]">
+      <span
+        className="inline-flex items-baseline text-[20px] uppercase tracking-[0.04em] sm:text-[24px]"
+        style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
       >
-        <path
-          d="M15.5 2L3.5 26H8.5L20.5 2H15.5Z"
-          fill="url(#logo-slash)"
-        />
-        <path
-          d="M5 7L1 15H5.5L9.5 7H5Z"
-          fill={isDarkText ? "#18181b" : "#d4d4d8"}
-          opacity="0.85"
-        />
-        <defs>
-          <linearGradient id="logo-slash" x1="3.5" y1="26" x2="20.5" y2="2" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#dc2626" />
-            <stop offset="1" stopColor="#fb923c" />
-          </linearGradient>
-        </defs>
-      </svg>
-      <span className="flex flex-col leading-none">
-        <span
-          className={`text-[19px] uppercase tracking-[0.06em] sm:text-[22px] ${
-            isDarkText
-              ? "text-ink"
-              : "bg-gradient-to-b from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent"
-          }`}
-          style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
+        <span className={textFillClass}>ELEG</span>
+        <svg
+          viewBox="0 0 32 24"
+          aria-hidden="true"
+          className="-mx-[1px] inline-block h-[0.84em] w-auto self-center"
         >
-          ELEGANT
-        </span>
-        <span className="mt-0.5 flex items-center justify-end gap-1 text-[7.5px] font-bold uppercase tracking-[0.24em] sm:text-[8px]">
-          <span className={isDarkText ? "text-foreground/75" : "text-white/85"}>METALS</span>
-          <span className="text-brand-red">&amp; MINERALS</span>
+          <path
+            d="M1.5 23 L12.8 3.2 C14.3 0.7 17.7 0.7 19.2 3.2 L30.5 23 L24.6 23 L16 8.2 L7.4 23 Z"
+            fill="#ef2323"
+          />
+          <path d="M10.8 23 L16 13.8 L21.2 23 Z" fill={isDarkText ? "#141627" : "#eef2f6"} />
+        </svg>
+        <span className={textFillClass}>NT</span>
+      </span>
+      <span className="mt-0.5 flex items-center justify-between gap-2">
+        <svg viewBox="0 0 80 4" aria-hidden="true" className="h-[3px] w-10 shrink-0 sm:w-12">
+          <polygon points="0,2 80,0.3 80,3.7" fill="#ef2323" />
+        </svg>
+        <span className="flex items-center gap-1.5 text-[7px] font-bold uppercase tracking-[0.18em] sm:text-[8px]">
+          <span className={isDarkText ? "text-foreground/80" : "text-white/90"}>METALS AND</span>
+          <span className="text-[#ef2323]">MINERALS</span>
         </span>
       </span>
     </span>
@@ -817,8 +811,19 @@ function FloatingActions() {
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         className="group relative grid size-11 place-items-center rounded-full bg-ink text-white shadow-[0_10px_25px_-5px] shadow-ink/50 transition-transform hover:-translate-y-0.5 active:scale-95 sm:size-12"
       >
-        <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
-          <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="2" />
+        <svg
+          className="absolute inset-0 size-full -rotate-90"
+          viewBox="0 0 48 48"
+          aria-hidden="true"
+        >
+          <circle
+            cx="24"
+            cy="24"
+            r="21"
+            fill="none"
+            stroke="rgba(255,255,255,0.15)"
+            strokeWidth="2"
+          />
           <circle
             cx="24"
             cy="24"

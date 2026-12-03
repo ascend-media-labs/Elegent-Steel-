@@ -85,7 +85,9 @@ function HomePage() {
                     <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-brand-red/10 text-brand-red transition-colors duration-300 group-hover:bg-brand-red group-hover:text-white">
                       <CircleCheck className="size-3.5" />
                     </span>
-                    <span className="text-xs font-semibold text-foreground sm:text-[13px]">{item}</span>
+                    <span className="text-xs font-semibold text-foreground sm:text-[13px]">
+                      {item}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -150,14 +152,16 @@ function HomePage() {
       </section>
 
       {/* Gallery */}
-      <section className="shell section-y">
-        <SectionHeading
-          label="Product photography"
-          title="A closer look at"
-          accent="our steel."
-          description="The real steel sections and bar products shown in our stockyard photography."
-        />
-        <ImageGallery />
+      <section className="bg-background">
+        <div className="shell section-y">
+          <SectionHeading
+            label="Product photography"
+            title="A closer look at"
+            accent="our steel."
+            description="The real steel sections and bar products shown in our stockyard photography."
+          />
+          <ImageGallery />
+        </div>
       </section>
 
       {/* Applications */}
@@ -174,22 +178,24 @@ function HomePage() {
       </section>
 
       {/* How to enquire */}
-      <section className="shell section-y">
-        <SectionHeading
-          label="How to enquire"
-          title="From requirement to conversation"
-          accent="in four steps."
-          description="We focus on product dimensions, careful handling and clear communication — without unsupported credentials or claims."
-          singleLineDescription
-          action={
-            <Button asChild variant="outline">
-              <Link to="/quality">
-                Our quality approach <ArrowRight />
-              </Link>
-            </Button>
-          }
-        />
-        <ProcessSteps />
+      <section className="bg-background">
+        <div className="shell section-y">
+          <SectionHeading
+            label="How to enquire"
+            title="From requirement to conversation"
+            accent="in four steps."
+            description="We focus on product dimensions, careful handling and clear communication — without unsupported credentials or claims."
+            singleLineDescription
+            action={
+              <Button asChild variant="outline">
+                <Link to="/quality">
+                  Our quality approach <ArrowRight />
+                </Link>
+              </Button>
+            }
+          />
+          <ProcessSteps />
+        </div>
       </section>
     </SiteLayout>
   );

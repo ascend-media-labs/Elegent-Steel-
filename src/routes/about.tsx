@@ -6,6 +6,7 @@ import { SiteLayout } from "@/components/SiteHeader";
 import {
   ApplicationsGrid,
   BusinessApproach,
+  CardFireOverlay,
   ImageCollage,
   PageHero,
   ProductGrid,
@@ -13,8 +14,8 @@ import {
   SectionHeading,
   SectionTitle,
   StatsBand,
+  TiltSteelCard,
 } from "@/components/SiteParts";
-import { reveal, spotlight } from "@/components/motion";
 import { imageSet } from "@/data/products";
 import { companyStructuredData, pageHead } from "@/data/seo";
 
@@ -74,11 +75,7 @@ function AboutPage() {
             <div data-reveal="">
               <SectionEyebrow>Who we are</SectionEyebrow>
             </div>
-            <SectionTitle
-              title="Built around your"
-              accent="steel requirements."
-              className="mt-2"
-            />
+            <SectionTitle title="Built around your" accent="steel requirements." className="mt-2" />
             <p
               data-reveal=""
               style={{ "--d": "160ms" } as CSSProperties}
@@ -101,21 +98,32 @@ function AboutPage() {
 
         <div className="mt-8 grid gap-3.5 sm:mt-10 md:grid-cols-3">
           {focusAreas.map(({ icon: Icon, title, text }, index) => (
-            <article
+            <TiltSteelCard
               key={title}
-              {...reveal(index, undefined, 110)}
-              onPointerMove={spotlight}
-              className="spotlight group relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-5 transition-[box-shadow,border-color] duration-500 hover:shadow-[0_24px_50px_-30px] hover:shadow-ink/40"
+              index={index}
+              step={110}
+              className="flex min-h-[195px] flex-col p-4 sm:p-5"
             >
-              <span className="grid size-11 place-items-center rounded-xl bg-accent text-brand-purple transition-all duration-500 group-hover:bg-gradient-to-br group-hover:from-brand-indigo group-hover:to-brand-purple group-hover:text-white">
-                <Icon className="size-5" />
-              </span>
-              <h3 className="mt-4 font-display text-base font-bold sm:text-lg">{title}</h3>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
-                {text}
-              </p>
-              <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-brand-purple to-brand-red transition-all duration-700 group-hover:w-full" />
-            </article>
+              <CardFireOverlay />
+              <div className="relative z-10 flex items-center justify-between">
+                <span
+                  className="select-none text-3xl leading-none tracking-tighter text-white/20 transition-colors duration-500 group-hover:text-brand-ember/60"
+                  style={{ fontFamily: "'Archivo Black', sans-serif" }}
+                >
+                  0{index + 1}
+                </span>
+                <span className="grid size-10 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/85 transition-all duration-500 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-brand-ember group-hover:to-brand-red group-hover:text-white">
+                  <Icon className="size-4" />
+                </span>
+              </div>
+              <h3
+                className="relative z-10 mt-auto pt-4 text-base uppercase tracking-tight text-white transition-colors duration-300 group-hover:text-brand-ember"
+                style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
+              >
+                {title}
+              </h3>
+              <p className="relative z-10 mt-1 text-xs leading-5 text-white/65">{text}</p>
+            </TiltSteelCard>
           ))}
         </div>
       </section>

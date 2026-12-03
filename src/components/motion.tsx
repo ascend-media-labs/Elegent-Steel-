@@ -212,7 +212,11 @@ function CustomCursor() {
       }
     };
 
-    const handlePointerMove = (clientX: number, clientY: number, eventTarget: EventTarget | null) => {
+    const handlePointerMove = (
+      clientX: number,
+      clientY: number,
+      eventTarget: EventTarget | null,
+    ) => {
       targetX = clientX;
       targetY = clientY;
       if (!isVisible) {
@@ -274,7 +278,7 @@ function CustomCursor() {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-[9999] hidden transition-opacity duration-200 [@media(pointer:fine)]:block ${
+      className={`pointer-events-none fixed left-0 top-0 z-[9999] hidden transition-opacity duration-200 [@media(pointer:fine)]:block ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
@@ -290,8 +294,7 @@ function CustomCursor() {
         ref={dotRef}
         className="fixed left-0 top-0 size-2 rounded-full bg-brand-red will-change-transform"
         style={{
-          boxShadow:
-            "0 0 12px 3px rgba(239, 68, 68, 0.85), 0 0 24px 6px rgba(251, 146, 60, 0.45)",
+          boxShadow: "0 0 12px 3px rgba(239, 68, 68, 0.85), 0 0 24px 6px rgba(251, 146, 60, 0.45)",
         }}
       />
     </div>

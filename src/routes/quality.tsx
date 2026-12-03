@@ -85,8 +85,8 @@ function QualityPage() {
                 className="mt-3 border-l-2 border-brand-red pl-3.5 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6"
               >
                 We focus on the product category and dimensional requirements communicated by each
-                customer. Our approach centres on clear information, professional communication and a
-                dependable business relationship.
+                customer. Our approach centres on clear information, professional communication and
+                a dependable business relationship.
               </p>
               <div
                 data-reveal=""
@@ -95,8 +95,8 @@ function QualityPage() {
               >
                 <span className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-brand-ember to-brand-red" />
                 <p className="pl-2 text-xs leading-5 text-white/75 sm:text-sm sm:leading-6">
-                  Formal certificates, testing facilities and product specifications not listed here are
-                  not assumed. Contact our team for information about a specific enquiry.
+                  Formal certificates, testing facilities and product specifications not listed here
+                  are not assumed. Contact our team for information about a specific enquiry.
                 </p>
               </div>
               <div data-reveal="" style={{ "--d": "280ms" } as CSSProperties} className="mt-4">
@@ -195,7 +195,9 @@ function QualityPage() {
                         <span className="flex items-center gap-1.5 text-white/60">
                           <Ruler className="size-3 text-brand-ember" /> Size
                         </span>
-                        <span className="font-display font-bold tabular-nums text-white">{size}</span>
+                        <span className="font-display font-bold tabular-nums text-white">
+                          {size}
+                        </span>
                       </li>
                     ))}
                   </ul>

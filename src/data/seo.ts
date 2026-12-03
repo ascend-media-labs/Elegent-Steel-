@@ -17,7 +17,13 @@ export const companyStructuredData = {
   },
 };
 
-export function pageHead(title: string, description: string, path: string, structuredData?: StructuredData, ogType = "website") {
+export function pageHead(
+  title: string,
+  description: string,
+  path: string,
+  structuredData?: StructuredData,
+  ogType = "website",
+) {
   return {
     meta: [
       { title },
@@ -29,11 +35,15 @@ export function pageHead(title: string, description: string, path: string, struc
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: path }],
-    ...(structuredData ? {
-      scripts: [{
-        type: "application/ld+json",
-        children: JSON.stringify({ "@context": "https://schema.org", ...structuredData }),
-      }],
-    } : {}),
+    ...(structuredData
+      ? {
+          scripts: [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({ "@context": "https://schema.org", ...structuredData }),
+            },
+          ],
+        }
+      : {}),
   };
 }
