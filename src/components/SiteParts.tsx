@@ -1747,6 +1747,23 @@ export function ContactForm({ defaultProduct = "" }: { defaultProduct?: string }
       "Message:",
       message.trim(),
     ].join("\n");
+    const payload = {
+      name: name.trim(),
+      companyName: companyName.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      product: product || "Other",
+      size: size.trim(),
+      quantity: quantity.trim(),
+      message: message.trim(),
+    };
+    void fetch("/api/enquiries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).catch(() => {
+      // Fallback if running without local API server
+    });
     setPrepared(true);
     window.location.href = `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }

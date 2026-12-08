@@ -18,41 +18,14 @@ function isActivePath(pathname: string, to: string) {
   return to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
 }
 
-export function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
-  const isDarkText = tone === "dark";
-  const textFillClass = isDarkText
-    ? "text-ink"
-    : "bg-gradient-to-b from-white via-zinc-100 to-zinc-300 bg-clip-text text-transparent";
-
+export function BrandMark({ tone: _tone = "light" }: { tone?: "light" | "dark" }) {
   return (
-    <span className="group/logo inline-flex flex-col select-none leading-none transition-transform duration-300 group-hover/logo:scale-[1.02]">
-      <span
-        className="inline-flex items-baseline text-[20px] uppercase tracking-[0.04em] sm:text-[24px]"
-        style={{ fontFamily: "'Archivo Black', sans-serif", fontWeight: 400 }}
-      >
-        <span className={textFillClass}>ELEG</span>
-        <svg
-          viewBox="0 0 32 24"
-          aria-hidden="true"
-          className="-mx-[1px] inline-block h-[0.84em] w-auto self-center"
-        >
-          <path
-            d="M1.5 23 L12.8 3.2 C14.3 0.7 17.7 0.7 19.2 3.2 L30.5 23 L24.6 23 L16 8.2 L7.4 23 Z"
-            fill="#ef2323"
-          />
-          <path d="M10.8 23 L16 13.8 L21.2 23 Z" fill={isDarkText ? "#141627" : "#eef2f6"} />
-        </svg>
-        <span className={textFillClass}>NT</span>
-      </span>
-      <span className="mt-0.5 flex items-center justify-between gap-2">
-        <svg viewBox="0 0 80 4" aria-hidden="true" className="h-[3px] w-10 shrink-0 sm:w-12">
-          <polygon points="0,2 80,0.3 80,3.7" fill="#ef2323" />
-        </svg>
-        <span className="flex items-center gap-1.5 text-[7px] font-bold uppercase tracking-[0.18em] sm:text-[8px]">
-          <span className={isDarkText ? "text-foreground/80" : "text-white/90"}>METALS AND</span>
-          <span className="text-[#ef2323]">MINERALS</span>
-        </span>
-      </span>
+    <span className="group/logo inline-flex items-center select-none">
+      <img
+        src="/assets/elegant-logo.png"
+        alt="Elegant Metals and Minerals"
+        className="h-7 w-auto object-contain transition-transform duration-300 group-hover/logo:scale-[1.03] sm:h-9"
+      />
     </span>
   );
 }
